@@ -7,7 +7,7 @@ info = {
     id = "pa_pattern",
     type = "project.plugin",
     title = "PA Pattern",
-    menu = "Ultimate Calibration/PA Pattern",
+    menu = "Ultimate Calibration/run PA Pattern",
     params = {
         -- PA values are strings: the dialog rounds a float param's fractional
         -- default to a whole number (upstream bug), so a fractional default

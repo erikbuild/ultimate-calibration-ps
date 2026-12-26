@@ -5,7 +5,7 @@ info = {
     id = "temperature_tower",
     type = "project.plugin",
     title = "Temperature Tower",
-    menu = "Ultimate Calibration/Temp Tower",
+    menu = "Ultimate Calibration/run Temp Tower",
     params = {
         -- Text fields: blank means "from the filament type", and fractional
         -- values also work on alpha11, whose float control rounds.

@@ -1,6 +1,6 @@
 {
 	"id": "build.erik.calibration",
-	"name": "Erik's Calibration Tools",
+	"name": "Ultimate Calibration for PrusaSlicer3",
 	"license": "OCL v1.1 + SWAtt v1",
 	"min_slicer_version": "3.0.0-beta1",
 	"version": "0.12.0",

@@ -1,4 +1,4 @@
-# Calibration Plugin for PrusaSlicer 3
+# Ultimate Calibration for PrusaSlicer3
 
 Printer calibration tools for the Lua plugin system introduced in PrusaSlicer 3.0.
 

@@ -5,7 +5,7 @@ info = {
     id = "max_volumetric_flow",
     type = "project.plugin",
     title = "Max Volumetric Speed",
-    menu = "Ultimate Calibration/Max Volumetric Speed",
+    menu = "Ultimate Calibration/run Max Volumetric Speed",
     params = {
         -- Flow values are text fields: the dialog rounds a float param's
         -- fractional default to a whole number (upstream bug), so the 0.5 step

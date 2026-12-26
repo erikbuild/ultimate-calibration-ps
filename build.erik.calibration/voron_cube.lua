@@ -5,7 +5,7 @@ info = {
     id = "voron_cube",
     type = "project.plugin",
     title = "Voron Test Cube",
-    menu = "Ultimate Calibration/Voron Test Cube",
+    menu = "Ultimate Calibration/load Voron Cube",
 }
 
 local CUBE_STL = "Voron_Design_Cube_v7.stl"
