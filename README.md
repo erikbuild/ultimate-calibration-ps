@@ -36,6 +36,15 @@ The `build.erik.calibration` bundle contains:
   filament's *Max volumetric speed*. Unlike the Flow Tower that ships with
   PrusaSlicer 3, it removes the cooling slowdown that caps that tower's top
   bands.
+- **Temp Tower** — OrcaSlicer's temperature tower: stacked 10 mm blocks,
+  hottest at the bottom and 5 °C cooler per block (270 to 230 °C for ASA by
+  default), each engraved with its temperature. Every block has an overhang
+  on each side, a bridge, and a stringing spike. Pick the block with the
+  cleanest overhangs and bridge, the least stringing, and a good surface,
+  that doesn't break at its joints; enter its temperature under
+  *Filament → Material & Temperatures → Nozzle other layers*. Unlike the
+  Temperature Tower that ships with PrusaSlicer 3, it takes the range from
+  the filament type and changes only the tower's own tool.
 - **Voron Test Cube** — adds Voron Design's official 30 mm test cube
   (Voron_Design_Cube_v7) to the plate, centered on the bed. It changes no
   settings; give it whichever tool you like in the object list.
@@ -161,6 +170,50 @@ OrcaSlicer's guide: [Max Volumetric Speed calibration](https://github.com/OrcaSl
   Longer ranges are refused with `BAD RANGE`. Check *Actual volumetric flow*
   in the preview before printing: the printer's own speed and acceleration
   limits still apply on the turns at high flow.
+- Failures are shown as an embossed text object on the plate.
+
+## Temp Tower notes
+
+![Temp Tower in PrusaSlicer 3's Temperature preview on a Prusa CORE One INDX](images/temperature-tower-demo.png)
+
+OrcaSlicer's guide: [Temperature calibration](https://github.com/OrcaSlicer/OrcaSlicer/wiki/temp_calib).
+
+- Leave Start and End blank to take the range from the filament type
+  (OrcaSlicer's defaults): PLA 230–190, ABS and ASA 270–230, PETG and PET
+  250–230, PCTG 280–240, TPU, FLEX and TPE 240–210, PA-CF and PET-CF
+  320–280. Other types get the filament's own temperature ± 20 °C. A typed
+  value overrides either end. The plugin can't read the hotend's limit, so
+  starts above 300 °C are refused (`BAD RANGE`) and an automatic one is
+  capped at 300.
+- Read each block in its middle: `M104` doesn't wait, so a block's first
+  layers are still heating or cooling.
+- The badge on the base prints the filament type, the nozzle (`HF` for
+  high-flow) and the layer height, then the range, the step and the cooling
+  slowdown (`slow 10s`, or `slow off`), with your note on a third line.
+  PrusaSlicer doesn't let plugins read the filament preset's name yet, so
+  put it in the note.
+- **Tool/Extruder** is numbered from 1, as in PrusaSlicer's tool list. The
+  tower prints with it, and its temperature changes name that tool
+  (`M104 T…`), so the other tools keep their temperatures.
+- It changes no presets. Half-nozzle layers (0.2 mm on a 0.4), no raft, a
+  5 mm outer brim and no scarf seams are set on the tower object only; the
+  cooling slowdown stays as the profile has it.
+- The tower is drawn for a 0.4 mm nozzle. The default 9 blocks on their
+  1 mm base are 91 mm tall, about 1.5 hours on a CORE One INDX; a tower
+  taller than the printer is refused (`TOO TALL`).
+- **It clears the bed's custom G-code** — pauses and color changes as well as
+  the leftover blobs other calibrations leave behind. Its own temperature
+  changes stay on the bed if you delete the tower: remove them on the
+  preview slider, or run another of these plugins, which clears them.
+- The tower must be the only object on the bed: on multi-tool printers a
+  toolchange sets the tool back to its preset temperature and waits. Run it
+  on an empty plate.
+- With sequential printing on, it is refused (`SEQUENTIAL`): the slicer
+  drops custom G-code in that mode.
+- Filaments with Z shrinkage compensation (Numakers ASA uses 0.22 %) make
+  the tower slightly taller — 91.2 mm instead of 91 — and the upper blocks
+  switch temperature up to one layer early, within their warm-up.
+- RepRapFirmware isn't supported: it sets tool temperatures with `G10`.
 - Failures are shown as an embossed text object on the plate.
 
 ## Voron Test Cube notes
