@@ -1,0 +1,4 @@
+voron_cube.3mf is a PrusaSlicer project that embeds Voron Design's test
+cube (Voron_Design_Cube_v7.stl), which is licensed under GPL-3.0. The
+license text and the cube's notice are in build.erik.calibration/:
+Voron_Design_Cube_v7-LICENSE.txt and Voron_Design_Cube_v7-NOTICE.txt.

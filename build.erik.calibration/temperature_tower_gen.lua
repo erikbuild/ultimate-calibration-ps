@@ -11,7 +11,7 @@ M.BLOCK_SVG = "temperature_tower_block.svg"
 M.WEDGE_SVG = "temperature_tower_wedge.svg"
 
 -- Block geometry in block-local mm: x from the left edge, y from the front
--- (-Y) face, z from the block's bottom (temperature-tower/BLOCK.md).
+-- (-Y) face, z from the block's bottom (tests/temperature_tower_block.md).
 M.BLOCK_H = 10.0
 M.BLOCK_D = 10.0
 M.BLOCK_W_TOP = 44.5
