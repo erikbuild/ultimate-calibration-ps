@@ -53,6 +53,14 @@ Run **Plugins ▸ Rescan Plugins** before each, so the dialog is at its
 defaults, and start each on an empty bed (new project, discard changes).
 Save straight into this repo's `tests/fixtures/temperature_tower/`.
 
+A project saved by 3.0.0-beta1 names the physical printer it was made for,
+with the printer's Prusa Connect id. Remove both before committing
+(`tests/test_fixture_projects.py` fails until this is done):
+
+```sh
+python3 tests/strip_physical_printer.py tests/fixtures/temperature_tower/*.3mf
+```
+
 - [x] `indx_t1.3mf` — CORE One INDX 8T, Numakers ASA V1 on T1; **Ultimate
       Calibration ▸ Temp Tower** with the defaults (blank Start/End,
       Step 5, Tool/Extruder 1). Expect 9 blocks 270…230, 91 mm tall.
@@ -126,3 +134,63 @@ at its defaults.
       window, stringing on the spike, and the surface; try snapping the
       tower at a few block joints for layer adhesion.
       Chosen temperature: `__ °C`. Photos:
+
+## 5. 3.0.0-beta1
+
+Run 2026-12-26 (Claude, driving the GUI in the background with cua-driver),
+bundle 0.12.0, vendor bundle 1.0.31. The slicer ran on a copy of the data
+directory (`--datadir <copy> --no-single-instance`) with this repo's bundle
+copied into the copy's `lua` folder. Printers: CORE One INDX 8T 0.4 HF and
+single-tool CORE One 0.4; Prusament ASA on T1, Prusament PLA on T3. On beta1
+the menu item is **Plugins ▸ Rescan plugins**.
+
+Fixtures (section 2), all three made again, stripped, and committed:
+
+```
+Temperature Tower: 270..230 C (-5 per block), 9 blocks, 0.20 mm layers, T0
+Temperature Tower: 270..230 C (-5 per block), 9 blocks, 0.20 mm layers, T0
+Temperature Tower: 250..230 C (-5 per block), 5 blocks, 0.20 mm layers, T2
+```
+
+(`coreone.3mf`, `indx_t1.3mf`, `indx_t3.3mf`, in that order.) The INDX T3
+project has extruders 1 and 3 switched on and 2 off.
+`tests/test_temperature_tower_e2e.py` passes on all three.
+
+GUI checklist (section 3), on the INDX with Prusament ASA on T1:
+
+- [Y] **Ultimate Calibration ▸ Temp Tower** is listed with the other five
+      tools, and Prusa's **Calibration ▸ Temperature Tower** separately.
+- [Y] Dialog fields and defaults, also after each rescan.
+- [Y] Defaults: 9 blocks, 78.57 × 24.30 × 91.00 mm. From the front the
+      engraved temperatures read 270 at the bottom to 230 at the top, upright,
+      in the band below each window.
+- [Y] The engravings show in the sliced preview.
+- [Y] Badge line 1 `ASA  0.4HF  0.20mm`, line 2 `270-230C  -5C  slow 10s`.
+      With Note `Numakers ASA` the base grows to 31.31 mm deep and the note is
+      line 3, centred. Every character shows in the preview.
+- [Y] Preview slider: 9 custom G-code ticks. The saved project holds
+      `M104 T0 S270` at 0.9, then `S265` … `S230` at 11.1 … 81.1, which land on
+      the layers at 1.0, 11.2 … 81.2.
+- [ ] Hovering a tick: not checked. A background run has no pointer to hover
+      with; the tick contents are the saved-project entries above.
+- [Y] Preview: 456 layers of 0.2 mm, top at 91.20 mm (Prusament ASA is
+      stretched by the same 0.22%).
+- [Y] After deleting the tower the saved project still holds its 9 entries;
+      after a re-run on that bed it holds 9, not 18.
+- [Y] Error paths. Each printed its line, added the embossed object, made no
+      tower and left the 9 entries from the earlier run unchanged:
+  - [Y] Start `310` → `TEMPTOWER: BAD RANGE`
+  - [Y] Tool/Extruder `9` → `TEMPTOWER: BAD EXTRUDER`
+  - [Y] a 60-character note → `TEMPTOWER: NOTE TOO LONG`
+  - [Y] **Complete individual objects** on → `TEMPTOWER: SEQUENTIAL`; turned
+        back off afterwards.
+- [Y] After a successful run the print, filament and printer rows show no
+      modified mark. (Switching **Complete individual objects** on is what a
+      modified print preset looks like: its name turns purple.)
+- [ ] A pause on the preview slider is gone after a run: not checked, for the
+      same reason as the hover.
+
+Also seen at startup, in the terminal: `[error] Failed loading plugin` for
+`retraction_gen.lua`, `flow_ratio_gen.lua`, `pa_pattern_gen.lua` and
+`max_volumetric_flow_gen.lua`, the four shared modules that call `require`
+at file scope. All six tools were still listed; only Temp Tower was run.

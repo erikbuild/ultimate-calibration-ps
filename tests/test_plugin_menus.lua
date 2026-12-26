@@ -29,7 +29,7 @@ t.test("voron cube is listed as Voron Test Cube and loads without require", func
 end)
 
 -- The slicer files menu items by name alone and aborts at startup when a plugin's
--- menu entry repeats a name already in use; alpha12 bundles Calibration/Flow Tower
+-- menu entry repeats a name already in use; 3.0.0-beta1 bundles Calibration/Flow Tower
 -- and Calibration/Temperature Tower.
 local SLICER_MENU_NAMES = {["Calibration"] = true, ["Flow Tower"] = true, ["Temperature Tower"] = true}
 
