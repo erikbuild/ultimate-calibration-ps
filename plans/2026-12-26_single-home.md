@@ -1,8 +1,8 @@
 # One home for the plugin and its tests
 
 Status: **design approved by Erik on 2026-12-26.** The implementation plan is
-the second half of this file. Tasks 0 to 6 were carried out on 2026-12-26 on
-branch `single-home`; Task 7 follows their commit. The final count is
+the second half of this file. All eight tasks were carried out on 2026-12-26,
+on a branch `single-home` in each repo. The final count is
 169 Lua cases, one more than the plan says: a review found that the merged
 `test_firmware.lua` had lost the earlier file's empty-environment load of
 `pa_pattern.lua`, and it was put back as its own case.
