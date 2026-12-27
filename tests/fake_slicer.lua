@@ -154,6 +154,24 @@ function M.indx()
     }
 end
 
+--- An XL+ with one tool (0.6 HF nozzle), as a project saved by 3.0.0-beta1 holds it: the
+--- XL family keeps print values per tool whatever the tool count, so the tool's print
+--- preset overrides the print preset here too, and the two differ.
+function M.xl_one_tool()
+    return {
+        printer = {printer_model = "XLP1T", use_relative_e_distances = true, max_print_height = 360},
+        print = {layer_height = 0.3, perimeter_speed = 170, travel_speed = 400, retract_length = 0.8,
+                 retract_lift = 0.3, retract_speed = 35, deretract_speed = 25,
+                 retract_layer_change = true, complete_objects = false},
+        tools = {{nozzle = 0.6,
+                  print = {perimeter_speed = 160, travel_speed = 400, retract_length = 0.7,
+                           retract_lift = 0.2, retract_speed = 45, deretract_speed = 25,
+                           retract_layer_change = true}}},
+        slots = {{filament_type = "PC", temperature = 285, filament_max_volumetric_speed = 18,
+                  filament_diameter = 1.75, extrusion_multiplier = 1.04}},
+    }
+end
+
 --- The text of the error a plugin put on the plate, or nil when it put none.
 function M.error_shown(rec)
     for _, object in ipairs(rec.objects) do

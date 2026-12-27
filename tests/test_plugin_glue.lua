@@ -304,4 +304,30 @@ t.test("Flow Ratio's summary names the mode and pattern it drew", function()
     t.eq(rec.printed[#rec.printed]:match("^Flow Ratio: ([^,]+),"), "fine/monotonic")
 end)
 
+-- The XL family keeps print values per tool whatever the tool count, so on an XL with
+-- one tool the tool's print preset is still the one the slicer follows.
+t.test("the drawn plates take a one-tool XL's values from its tool's print preset", function()
+    for _, plugin in ipairs(DRAWN) do
+        local rec = fake.run(fake.xl_one_tool(), plugin.file)
+        t.eq(fake.error_shown(rec), nil, plugin.name)
+        local speeds = retract_speeds(rec)
+        t.eq(speeds[45], true, plugin.name .. ": the tool's 45 mm/s")
+        t.eq(speeds[35], nil, plugin.name .. ": the print preset's 35 mm/s")
+        t.eq(parks_at(rec, 180, 180), true, plugin.name .. ": centred on 360 x 360")
+    end
+end)
+
+t.test("the drawn plates set a one-tool XL's first layer on its tool's print preset too", function()
+    for _, plugin in ipairs(DRAWN) do
+        local rec = fake.run(fake.xl_one_tool(), plugin.file)
+        t.eq(boxes_written(rec, "first_layer_height"), "print,tool1", plugin.name)
+    end
+end)
+
+t.test("Max Volumetric Speed writes a one-tool XL's tool print preset too", function()
+    local rec = fake.run(with_profiles(fake.xl_one_tool()), "max_volumetric_flow")
+    t.eq(fake.error_shown(rec), nil)
+    t.eq(boxes_written(rec, "first_layer_height"), "print,tool1")
+end)
+
 t.run()

@@ -161,6 +161,9 @@ be observed here without adding a printer to a list tied to Erik's Prusa
 account, and guessing wrong would leave an XL 1T unable to slice. One saved
 XL 1T project would settle it: is `toolprint_settings` filled in?
 
+*Settled on 2026-12-27:* it is filled in, and the slice follows it. See
+`plans/2026-12-27_single-tool-xl.md` for what was observed and the fix.
+
 **Limit, now in the README: a filament's own retraction.** The slicer applies
 a filament preset's retraction override last. A plugin reads the stored
 value whether or not the override is on (on a CORE One the slot returned

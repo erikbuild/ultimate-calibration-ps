@@ -81,7 +81,8 @@ prints with the one you give it and reads that tool's nozzle, filament and
 print settings.
 
 **Retraction.** What the tools draw themselves retracts by the print
-settings (the tool's own, on a multi-tool printer). PrusaSlicer does not show
+settings (the tool's own, on a multi-tool printer and on an XL with one
+tool). PrusaSlicer does not show
 a plugin whether a filament preset overrides them, so a filament's own
 retraction length or speed is not used there.
 

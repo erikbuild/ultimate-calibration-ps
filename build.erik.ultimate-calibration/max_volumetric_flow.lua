@@ -91,10 +91,12 @@ function execute(opts)
     -- the speed bands drift off the layer grid (half a layer by 73 mm at 0.22%).
     slot:set("filament_shrinkage_compensation_z", 0)
     bed:print_presets():set("layer_height", h)
-    -- The tool's print preset wins over the print preset on multi-tool
-    -- printers; a single-tool printer refuses to slice with any tool override.
+    -- Where the tool's print preset is the one in effect it wins over the print
+    -- preset; any other printer refuses to slice with a tool override.
     local boxes = {bed:print_presets()}
-    if tool_count > 1 then table.insert(boxes, bed:tool_print_presets(tool - 1)) end
+    if util.tool_presets_apply(bed, tool_count) then
+        table.insert(boxes, bed:tool_print_presets(tool - 1))
+    end
     for _, box in ipairs(boxes) do
         box:set("first_layer_height", h)
         box:set("max_volumetric_extrusion_rate_slope_positive", 0)

@@ -56,6 +56,11 @@ local BED_SIZES = {
     {"MK2", 250, 210},
 }
 
+--- The printer preset's model name, or nil where it cannot be read.
+local function printer_model(bed)
+    return M.guarded(nil, function() return bed:printer_presets():value("printer_model") end)
+end
+
 --- Width and depth of a printer model's bed, or nil for a model not listed.
 -- @param model string|nil the printer preset's printer_model
 function M.bed_size(model)
@@ -76,8 +81,7 @@ end
 -- @param width number|nil typed width [mm], 0 = from the printer
 -- @param depth number|nil typed depth [mm], 0 = from the printer
 function M.resolve_bed_size(bed, width, depth)
-    local model = M.guarded(nil, function() return bed:printer_presets():value("printer_model") end)
-    local w, d = M.bed_size(model)
+    local w, d = M.bed_size(printer_model(bed))
     if width and width > 0 then w = width end
     if depth and depth > 0 then d = depth end
     return w, d
@@ -103,18 +107,33 @@ function M.resolve_tool(bed, extruder)
     return slot, tool, tool_count
 end
 
+--- Whether a tool's own print preset is the one the slicer follows, overriding the
+--- print preset. It is on a printer with several tools, and on the XL family with one
+--- tool as well: an XL keeps print values per tool whatever its tool count. The slicer
+--- goes by a hardware feature of the printer that a plugin cannot read, so the model
+--- name stands in for it. On any other single-tool printer the print preset alone
+--- counts, and the slicer refuses to slice once a tool's preset is written.
+-- @param bed BedInstRef
+-- @param tool_count number from resolve_tool
+function M.tool_presets_apply(bed, tool_count)
+    if tool_count > 1 then return true end
+    local model = printer_model(bed)
+    return type(model) == "string" and model:sub(1, 2) == "XL"
+end
+
 --- The nozzle, speeds, retraction and filament values a plugin that draws its own
---- G-code prints with, for one tool. On a printer with several tools the tool's
---- print preset overrides the print preset; a single-tool printer prints with the
---- print preset. Every read is guarded and falls back to a usable value.
+--- G-code prints with, for one tool: from the tool's print preset where that is the
+--- one in effect (see tool_presets_apply), else from the print preset. Every read is
+--- guarded and falls back to a usable value.
 -- @param bed BedInstRef
 -- @param slot ConfigBox the material presets, from resolve_tool
 -- @param tool number from resolve_tool
 -- @param tool_count number from resolve_tool
 function M.motion_settings(bed, slot, tool, tool_count)
+    local per_tool = M.tool_presets_apply(bed, tool_count)
     local function print_value(name, fallback)
         return M.guarded(fallback, function()
-            local presets = (tool_count > 1) and bed:tool_print_presets(tool - 1)
+            local presets = per_tool and bed:tool_print_presets(tool - 1)
                             or bed:print_presets()
             return presets:value(name)
         end)
@@ -139,12 +158,11 @@ function M.motion_settings(bed, slot, tool, tool_count)
     }
 end
 
---- Set the height of the first layer one tool prints. The tool's print preset
---- overrides the print preset on a printer with several tools; a single-tool printer
---- refuses to slice with a tool override, so there the print preset alone is written.
+--- Set the height of the first layer one tool prints: on the print preset, and on the
+--- tool's print preset too where that is the one in effect (see tool_presets_apply).
 function M.set_first_layer_height(bed, tool, tool_count, height)
     bed:print_presets():set("first_layer_height", height)
-    if tool_count > 1 then
+    if M.tool_presets_apply(bed, tool_count) then
         bed:tool_print_presets(tool - 1):set("first_layer_height", height)
     end
 end

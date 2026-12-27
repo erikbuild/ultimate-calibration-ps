@@ -89,3 +89,25 @@ new project and the dialog's defaults (bed fields 0), saved with
 Not checked in this run: the preview, a typed bed size and a printer the
 bundle does not list (both covered by `tests/test_plugin_glue.lua` only),
 the print.
+
+
+## 2026-12-27, PrusaSlicer 3.0.0-beta1: an XL+ with one tool
+
+Fixture `tests/fixtures/flow_ratio/xlp_1t.3mf`, made in the GUI in a scratch data
+folder. The printer is an XL+ with one tool and a 0.6 HF nozzle; its printer
+file is a copy of a local "Prusa XL+ 5T" with `tool_count` 1, one tool and
+the names of Prusa's `xl+1t` template, and the slicer chose the print preset
+(0.30mm) and the tool's print preset for it. *run Flow Ratio* with the dialog's
+defaults, File > Save as, then `tests/strip_physical_printer.py`.
+
+- [Y] The slicer's output shows `Flow Ratio: coarse/archimedean, flow 0.990..1.090 (baseline 1.040), speed 83 mm/s, extruder 1`.
+- [Y] The saved project holds a first layer of 0.3 on the print preset and on
+      the tool's print preset.
+- [Y] `tests/test_drawn_plates_e2e.py` slices it: 10 `; FLOW_RATIO layer <i>` markers at 0.3 mm steps; the
+      plate parks at, and the handle is centred on, 180, 180; the plate
+      retracts at the slicer's own 45 mm/s, which is the tool's print preset
+      (the print preset says 35).
+
+Why this fixture exists: `plans/2026-12-27_single-tool-xl.md`. Not checked in
+this run: the preview, the print, the plain XL and an XL+ made with the
+slicer's own Add printer.

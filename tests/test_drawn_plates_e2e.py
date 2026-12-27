@@ -8,18 +8,20 @@ import plate_gcode
 import slicer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-H = 0.2                                     # layer height of every fixture [mm]
 
-# plugin folder -> the marker its blocks start with, and how many layers it draws
+# plugin folder -> the marker its blocks start with, and how many layers it draws at
+# each layer height [mm]: the retraction tower is as tall whatever the layers are
 PLATES = {
-    "pa_pattern": ("; PA_PATTERN layer ", 4),
-    "flow_ratio": ("; FLOW_RATIO layer ", 10),
-    "retraction": ("; RETRACTION layer ", 106),
+    "pa_pattern": ("; PA_PATTERN layer ", {0.2: 4, 0.3: 4}),
+    "flow_ratio": ("; FLOW_RATIO layer ", {0.2: 10, 0.3: 10}),
+    "retraction": ("; RETRACTION layer ", {0.2: 106, 0.3: 71}),
 }
-# fixture -> the centre of that printer's bed [mm], and the tool (0-based) it was made for
+# fixture -> the centre of that printer's bed [mm], the tool (0-based) it was made for,
+# and the layer height [mm] the plate is sliced at on that printer's nozzle
 PRINTERS = {
-    "coreone.3mf": ((125.0, 110.0), 0),     # 250 x 220, single tool
-    "indx_t3.3mf": ((124.0, 102.5), 2),     # 248 x 205, run with Tool/Extruder 3
+    "coreone.3mf": ((125.0, 110.0), 0, 0.2),    # 250 x 220, single tool, 0.4 nozzle
+    "indx_t3.3mf": ((124.0, 102.5), 2, 0.2),    # 248 x 205, run with Tool/Extruder 3
+    "xlp_1t.3mf": ((180.0, 180.0), 0, 0.3),     # 360 x 360, single tool, 0.6 nozzle
 }
 
 
@@ -40,16 +42,17 @@ class DrawnPlatesE2ETest(unittest.TestCase):
 
     def test_every_layer_of_the_plate_is_printed_at_its_height(self):
         def check(plate, fixture, g):
-            marker, count = PLATES[plate]
+            marker, counts = PLATES[plate]
+            height = PRINTERS[fixture][2]
             found = plate_gcode.marker_heights(g, marker)
-            self.assertEqual([n for n, _ in found], list(range(1, count + 1)))
+            self.assertEqual([n for n, _ in found], list(range(1, counts[height] + 1)))
             for n, z in found:
-                self.assertAlmostEqual(z, n * H, delta=1e-3, msg="layer %d" % n)
+                self.assertAlmostEqual(z, n * height, delta=1e-3, msg="layer %d" % n)
         self.check_each(check)
 
     def test_the_plate_is_drawn_around_the_handle(self):
         def check(plate, fixture, g):
-            centre, _ = PRINTERS[fixture]
+            centre = PRINTERS[fixture][0]
             for x, y in plate_gcode.park_points(g):
                 self.assertAlmostEqual(x, centre[0], delta=1e-3)
                 self.assertAlmostEqual(y, centre[1], delta=1e-3)
@@ -60,7 +63,7 @@ class DrawnPlatesE2ETest(unittest.TestCase):
 
     def test_the_plate_prints_with_the_tool_it_was_run_for(self):
         def check(plate, fixture, g):
-            _, tool = PRINTERS[fixture]
+            tool = PRINTERS[fixture][1]
             # a single-tool printer's G-code may select no tool at all
             self.assertEqual(plate_gcode.tools(g) or {0}, {tool})
         self.check_each(check)

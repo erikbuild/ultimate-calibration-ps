@@ -206,4 +206,49 @@ t.test("set_first_layer_height also writes the tool's print preset on a multi-to
     t.eq(first_layer_writes(fake.indx(), 3), "print,tool3")
 end)
 
+t.test("set_first_layer_height also writes the tool's print preset on a one-tool XL", function()
+    t.eq(first_layer_writes(fake.xl_one_tool(), 1), "print,tool1")
+end)
+
+t.test("motion_settings reads the tool's print preset on a one-tool XL", function()
+    local bed = fake.bed(fake.xl_one_tool())
+    local slot, tool, tool_count = util.resolve_tool(bed, 1)
+    local S = util.motion_settings(bed, slot, tool, tool_count)
+    t.eq(S.nozzle, 0.6)
+    t.eq(S.retract, 0.7)
+    t.eq(S.retract_speed, 45)
+    t.eq(S.zhop, 0.2)
+    t.eq(S.perimeter_speed, 160)
+    t.eq(S.vol_cap, 18)
+    t.eq(S.flow_mult, 1.04)
+end)
+
+local function model_named(model)
+    local printer = fake.core_one()
+    printer.printer.printer_model = model
+    return fake.bed(printer)
+end
+
+t.test("tool_presets_apply: yes on a printer with several tools", function()
+    t.eq(util.tool_presets_apply(fake.bed(fake.indx()), 3), true)
+    t.eq(util.tool_presets_apply(model_named("SOME_THIRD_PARTY"), 2), true)
+end)
+
+t.test("tool_presets_apply: yes on every XL, with one tool too", function()
+    for _, model in ipairs{"XLIS", "XL", "XL2IS", "XLP", "XLP1T", "XLP5T"} do
+        t.eq(util.tool_presets_apply(model_named(model), 1), true, model)
+    end
+end)
+
+t.test("tool_presets_apply: no on a single-tool printer of another family", function()
+    for _, model in ipairs{"COREONE", "COREONEL", "MK4S", "MINI", "NOT_XL", "SOME_THIRD_PARTY", ""} do
+        t.eq(util.tool_presets_apply(model_named(model), 1), false, model)
+    end
+end)
+
+t.test("tool_presets_apply: no when a single-tool printer's model cannot be read", function()
+    t.eq(util.tool_presets_apply(model_named(nil), 1), false)
+    t.eq(util.tool_presets_apply(model_named(42), 1), false)
+end)
+
 t.run()
