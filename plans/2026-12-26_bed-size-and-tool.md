@@ -143,3 +143,47 @@ family first.
 2. 0 on a printer the table does not know stops with a visible error: yes.
 3. Marlin 2 and Prusa Buddy move to `M204 P`: "yes? i think?" Done in
    `plans/2026-12-26_marketplace-fixes.md`, section 4.
+
+## Review, 2026-12-26
+
+A fresh reviewer read `636b52b..HEAD`, ran the suite (exit 0) and ran its own
+mutations. No critical finding. What came of it:
+
+**Open: a single-tool XL.** The slicer does not decide which preset wins by
+the tool count. In the alpha12 source it is the printer's `multi_extruder`
+feature, which Prusa's bundle sets for XL, XL+ and both INDX printers. An XL
+with one tool is then a printer whose tool print preset wins although
+`tool_count` is 1, and this bundle would read and write the print preset
+there. beta1 gives a plugin no way to read that feature (probed:
+`printer_config()` has no `feature` or `features`, and it is no preset
+item). Not changed: the only handle is the model's name, the case could not
+be observed here without adding a printer to a list tied to Erik's Prusa
+account, and guessing wrong would leave an XL 1T unable to slice. One saved
+XL 1T project would settle it: is `toolprint_settings` filled in?
+
+**Limit, now in the README: a filament's own retraction.** The slicer applies
+a filament preset's retraction override last. A plugin reads the stored
+value whether or not the override is on (on a CORE One the slot returned
+2.0 while the slice retracted 0.7), so it cannot be used.
+
+**Fixed:** `bed_size` no longer raises on a model that is no text. The
+README says the bed is the stock bed of the printer's model.
+
+**Tests made to bite** (each now fails under the mutation that survived):
+the value of the first layer height; every per-tool read differing from the
+print preset in the stand-in INDX; PA Pattern's layer height; the filament
+slot for all three plugins; Temp Tower's `M104 T<n>` in the G-code; a bed
+typed on one side only; family names matched at the start only.
+
+**Left, minor:**
+- Flow Ratio's Mode and Top Pattern still want the exact lower-case word.
+- `firmware.detect` calls every printer that is not a Buddy family
+  `marlin2`, so MK2 and MK3 now get `M204 P` where Prusa's profiles say
+  `marlin` and the slicer writes `M204 S`.
+- A model of another maker whose name starts like a Prusa family would get
+  that family's bed.
+- RepRapFirmware's `M572 D0` is drive 0 whatever the tool.
+- Max Volumetric Speed asks an unlisted printer for a bed width, which it
+  uses only to check for 200 mm.
+- End to end, nothing shows tool 3 apart from tool 1 on the INDX (all eight
+  tools are alike), nor a first layer other than 0.2 mm, nor an MMU.

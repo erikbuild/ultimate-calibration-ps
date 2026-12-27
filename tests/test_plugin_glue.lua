@@ -6,10 +6,12 @@ local t = require("harness")
 local fake = require("fake_slicer")
 
 -- The three plugins that draw their own G-code around a handle object.
+-- first_layer is the first layer's height each wants on the stand-in INDX's tool 3:
+-- PA Pattern keeps the print's layer height, the other two take half the nozzle (0.6).
 local DRAWN = {
-    {file = "pa_pattern", name = "PA Pattern", code = "PA"},
-    {file = "flow_ratio", name = "Flow Ratio", code = "FLOW"},
-    {file = "retraction", name = "Retraction", code = "RET"},
+    {file = "pa_pattern", name = "PA Pattern", code = "PA", first_layer = 0.2},
+    {file = "flow_ratio", name = "Flow Ratio", code = "FLOW", first_layer = 0.3},
+    {file = "retraction", name = "Retraction", code = "RET", first_layer = 0.3},
 }
 
 --- Every blob ends parked over the handle, which the slicer puts at the bed's centre.
@@ -30,6 +32,11 @@ local function retract_speeds(rec)
         end
     end
     return speeds
+end
+
+--- The speed [mm/s] a plugin reports in its summary line.
+local function speed(rec)
+    return tonumber(rec.printed[#rec.printed]:match("speed (%d+) mm/s"))
 end
 
 local function only(set, value)
@@ -100,11 +107,45 @@ for _, plugin in ipairs(DRAWN) do
     t.test(name .. " sets the first layer height where the tool reads it", function()
         local boxes = {}
         for _, write in ipairs(fake.run(fake.indx(), plugin.file, {extruder = 3}).sets) do
-            if write.key == "first_layer_height" then table.insert(boxes, write.box) end
+            if write.key == "first_layer_height" then
+                table.insert(boxes, write.box)
+                t.eq(write.value, plugin.first_layer, write.box)
+            end
         end
         t.eq(table.concat(boxes, ","), "print,tool3")
     end)
+
+    t.test(name .. " reads the filament of the tool it is given", function()
+        local usual = speed(fake.run(fake.indx(), plugin.file, {extruder = 3}))
+        local capped = fake.indx()
+        capped.slots[3].filament_max_volumetric_speed = 2
+        t.eq(speed(fake.run(capped, plugin.file, {extruder = 3})) < usual, true,
+             "tool 3's own filament caps the speed")
+        local other = fake.indx()
+        other.slots[1].filament_max_volumetric_speed = 2
+        t.eq(speed(fake.run(other, plugin.file, {extruder = 3})), usual,
+             "tool 1's filament does not")
+    end)
+
+    t.test(name .. " asks for a bed size when only one side is typed on a printer it does not know", function()
+        local printer = fake.core_one()
+        printer.printer.printer_model = "VORON24"
+        local rec = fake.run(printer, plugin.file, {bed_width = 350})
+        t.eq(fake.error_shown(rec), plugin.code .. ": SET BED SIZE")
+        t.eq(#rec.inserts, 0)
+    end)
 end
+
+t.test("PA Pattern draws on the layer height of the print", function()
+    local printer = fake.indx()
+    printer.print.layer_height = 0.15
+    local rec = fake.run(printer, "pa_pattern", {extruder = 3})
+    t.eq(fake.error_shown(rec), nil)
+    for _, write in ipairs(rec.sets) do
+        if write.key == "first_layer_height" then t.eq(write.value, 0.15, write.box) end
+    end
+    t.near(rec.inserts[2].z - rec.inserts[1].z, 0.15, 1e-9)
+end)
 
 t.test("Flow Ratio steps around the multiplier of the tool's own filament", function()
     local rec = fake.run(fake.indx(), "flow_ratio", {extruder = 3})
@@ -200,7 +241,10 @@ t.test("Temp Tower prints with the tool it is given", function()
     local rec = fake.run(with_profiles(fake.indx()), "temperature_tower", {extruder = 3})
     t.eq(fake.error_shown(rec), nil)
     t.eq(rec.objects[1].object_params.extruder, 3)
-    t.eq(rec.printed[#rec.printed]:match("T%d+$"), "T2", rec.printed[#rec.printed])
+    t.eq(#rec.inserts > 0, true)
+    for _, insert in ipairs(rec.inserts) do
+        t.eq(insert.gcode:match("^M104 (T%d+) S"), "T2", insert.gcode)
+    end
 end)
 
 t.test("Temp Tower takes a second material slot of a single-tool printer", function()
@@ -209,7 +253,10 @@ t.test("Temp Tower takes a second material slot of a single-tool printer", funct
     local rec = fake.run(printer, "temperature_tower", {extruder = 2})
     t.eq(fake.error_shown(rec), nil)
     t.eq(rec.objects[1].object_params.extruder, 2)
-    t.eq(rec.printed[#rec.printed]:match("T%d+$"), "T0", rec.printed[#rec.printed])
+    t.eq(#rec.inserts > 0, true)
+    for _, insert in ipairs(rec.inserts) do
+        t.eq(insert.gcode:match("^M104 (T%d+) S"), "T0", insert.gcode)   -- the one hotend
+    end
 end)
 
 t.run()

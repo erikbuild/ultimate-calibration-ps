@@ -71,13 +71,19 @@ another plugin or restart PrusaSlicer. To get the defaults back, use
 
 **Bed size.** PA Pattern, Flow Ratio, Retraction and Max Volumetric Speed
 need the size of the bed, which PrusaSlicer does not let a plugin read. Left
-at 0, their bed fields take it from the printer the project uses, for Prusa's
-printers: CORE One and CORE One L, their INDX versions, MK2 to MK4, MINI and
-XL. For any other printer type the bed's size in; a typed size always wins.
+at 0, their bed fields use the stock bed of the project's printer model, for
+Prusa's printers: CORE One and CORE One L, their INDX versions, MK2 to MK4,
+MINI and XL. For any other printer, or a Prusa printer with a different bed,
+type the bed's size in; a typed size always wins.
 
 **Tool/Extruder** is numbered from 1, as in PrusaSlicer's tool list. A tool
 prints with the one you give it and reads that tool's nozzle, filament and
 print settings.
+
+**Retraction.** What the tools draw themselves retracts by the print
+settings (the tool's own, on a multi-tool printer). PrusaSlicer does not show
+a plugin whether a filament preset overrides them, so a filament's own
+retraction length or speed is not used there.
 
 **Requires PrusaSlicer 3.0.0-beta1 or newer.**
 

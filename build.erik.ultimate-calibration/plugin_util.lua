@@ -51,9 +51,10 @@ local BED_SIZES = {
 --- Width and depth of a printer model's bed, or nil for a model not listed.
 -- @param model string|nil the printer preset's printer_model
 function M.bed_size(model)
+    if type(model) ~= "string" then return nil end
     for _, entry in ipairs(BED_SIZES) do
         local family = entry[1]
-        if model and model:sub(1, #family) == family then
+        if model:sub(1, #family) == family then
             return entry[2], entry[3]
         end
     end

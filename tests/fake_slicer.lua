@@ -130,8 +130,8 @@ function M.core_one()
 end
 
 --- A CORE One INDX with three of its tools: the tool's print preset overrides the
---- print preset, and tool 3 (0.6 nozzle, its own retract speed and filament) differs
---- from the other two.
+--- print preset, so every value the two share differs between them here, and tool 3
+--- (0.6 nozzle, its own retract speed and filament) differs from the other two.
 function M.indx()
     local function tool(nozzle, retract_speed)
         return {nozzle = nozzle,
@@ -146,9 +146,9 @@ function M.indx()
     end
     return {
         printer = {printer_model = "COREONE_INDX8T", use_relative_e_distances = true, max_print_height = 270},
-        print = {layer_height = 0.2, perimeter_speed = 170, travel_speed = 350, retract_length = 0.8,
+        print = {layer_height = 0.2, perimeter_speed = 170, travel_speed = 300, retract_length = 0.6,
                  retract_lift = 0.3, retract_speed = 35, deretract_speed = 25,
-                 retract_layer_change = true, complete_objects = false},
+                 retract_layer_change = false, complete_objects = false},
         tools = {tool(0.4, 40), tool(0.4, 40), tool(0.6, 50)},
         slots = {slot("ASA", 30, 1.0), slot("PETG", 28, 1.0), slot("PLA", 24, 0.93)},
     }

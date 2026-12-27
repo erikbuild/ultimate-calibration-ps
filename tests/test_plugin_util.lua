@@ -48,6 +48,12 @@ t.test("bed_size has nothing for a printer it does not list", function()
     t.eq(util.bed_size(nil), nil)
 end)
 
+t.test("bed_size matches a family only at the start of the model's name", function()
+    for _, model in ipairs{"PRUSA_MINI", "XMK4", "MYCOREONE", "BIGXL"} do
+        t.eq(util.bed_size(model), nil, model)
+    end
+end)
+
 t.test("resolve_bed_size takes the printer's bed when the fields are 0", function()
     local w, d = util.resolve_bed_size(fake.bed(fake.indx()), 0, 0)
     t.eq(w, 248)
@@ -87,6 +93,14 @@ t.test("resolve_bed_size survives a printer whose model cannot be read", functio
     t.eq(d, 220)
 end)
 
+t.test("resolve_bed_size survives a model that is no text", function()
+    local printer = fake.core_one()
+    printer.printer.printer_model = 4
+    local w, d = util.resolve_bed_size(fake.bed(printer), 0, 0)
+    t.eq(w, nil)
+    t.eq(d, nil)
+end)
+
 t.test("resolve_tool gives extruder n slot n and tool n on a multi-tool printer", function()
     local slot, tool, tool_count = util.resolve_tool(fake.bed(fake.indx()), 3)
     t.eq(slot:value("filament_type"), "PLA")
@@ -120,7 +134,10 @@ t.test("motion_settings reads a multi-tool printer's tool, slot and tool print p
     t.eq(S.retract_speed, 50)           -- tool 3's, not the print preset's 35
     t.eq(S.deretract_speed, 30)
     t.eq(S.perimeter_speed, 250)
+    t.eq(S.travel_speed, 350)
+    t.eq(S.retract, 0.8)
     t.eq(S.zhop, 0.2)
+    t.eq(S.retract_layer_change, true)
     t.eq(S.vol_cap, 24)                 -- slot 3's
     t.eq(S.flow_mult, 0.93)
 end)
