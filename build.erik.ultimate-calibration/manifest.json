@@ -4,7 +4,7 @@
 	"license": "OCL v1.1 + SWAtt v1",
 	"min_slicer_version": "3.0.0-beta1",
 	"version": "2.0.0-beta.1",
-	"author": "erik",
+	"author": "00c49218-71c0-454e-a9a5-c72f82a8b616",
 	"description": "Calibration prints generated inside PrusaSlicer: PA Pattern, Flow Ratio, Retraction, Max Volumetric Speed and Temp Tower, plus the Voron Cube. Each tool reads the printer, nozzle and filament of the tool it prints with. Ported from OrcaSlicer's calibration tests.",
 	"repo": "https://github.com/erikbuild/ultimate-calibration-ps",
 	"required_apis": {

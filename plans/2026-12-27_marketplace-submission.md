@@ -1,6 +1,7 @@
 # Submitting the bundle to the Prusa Plugin Marketplace
 
-Status: answered by Erik on 2026-12-27 (see the end); the repository side is built.
+Status: answered by Erik on 2026-12-27 (see the end); the repository side is built,
+the author id is in the manifest and the namespace is proven.
 
 ## What Prusa asks for
 
@@ -148,4 +149,18 @@ addition: Prusa's README shows only the release trigger, so whether the action r
 a manual trigger is not known until it is tried.
 
 **Left for later.** The README's "install from the Marketplace" part waits until the
-listing exists. `author` stays `erik` until Erik has his author id.
+listing exists.
+
+## Author id and namespace, 2026-12-27
+
+Erik became an author and gave his author id; `manifest.json` carries it as `author`,
+and `tests/test_marketplace_ready.py` refuses a display name there. The slicer uses
+the same field when it installs a signed bundle: it looks up that author's public key
+by this id (alpha12 source, `PluginRegistry::install`).
+
+Erik also reported the namespace done: the TXT record at
+`_prusa-plugin-marketplace.erik.build` is published.
+
+Still Erik's, in a browser: the key pair and its public half, the `release`
+environment with the secret, and the trusted publisher. Then, each on his yes: push
+`main`, the dry run, `./release.sh`.

@@ -16,6 +16,8 @@ SIZE_LIMIT = 32 * 1024 * 1024
 REQUIRED_FIELDS = ["id", "name", "version", "author", "license", "min_slicer_version", "required_apis"]
 SEMANTIC_VERSION = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$")
+# The id the Marketplace's Profile page shows for an author.
+AUTHOR_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
 def bundle_files():
@@ -56,6 +58,9 @@ class ManifestTest(unittest.TestCase):
         plugin_id = manifest()["id"]
         self.assertRegex(plugin_id, r"^[a-z0-9]+(\.[a-z0-9-]+)+$")
         self.assertNotIn("prusa", plugin_id)
+
+    def test_the_author_is_a_marketplace_author_id_not_a_display_name(self):
+        self.assertRegex(manifest()["author"], AUTHOR_ID)
 
     def test_the_manifest_points_at_this_repository(self):
         self.assertEqual(manifest().get("repo"), "https://github.com/erikbuild/ultimate-calibration-ps")
