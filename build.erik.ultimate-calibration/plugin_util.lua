@@ -24,6 +24,14 @@ function M.show_error(prefix, msg)
     if not ok then print(prefix .. ": could not create the error object") end
 end
 
+--- The word typed into a free-text field that stands in for a dropdown: lower-cased
+--- and without the spaces around it, so "Wide " picks the same thing as "wide".
+--- Nil when the value is no text.
+function M.typed_choice(value)
+    if type(value) ~= "string" then return nil end
+    return (value:lower():match("^%s*(.-)%s*$"))
+end
+
 --- Parse a numeric string param; garbage or nil yields the fallback. One comma
 --- counts as the decimal point, for people who write 0,25.
 function M.parse_number(s, default)

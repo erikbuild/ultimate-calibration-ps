@@ -22,10 +22,18 @@ M.FLAVORS = {
     mach3 = true, machinekit = true,
 }
 
---- Model-name prefixes of the printer families whose Prusa profiles declare the
---- prusabuddy dialect: CORE One (L, Oak and INDX variants included), MK4 and MK3.9,
---- and XL.
-local PRUSABUDDY_FAMILIES = {"COREONE", "MK4", "MK3.9", "XL"}
+--- Model-name prefixes of Prusa's printer families, each with the dialect its profile
+--- declares. The longer prefix comes first where one starts with another: an MK3.5 or
+--- MK3.9 is no MK3.
+local FAMILIES = {
+    {"COREONE", "prusabuddy"},      -- L, Oak and INDX variants included
+    {"MK4", "prusabuddy"},
+    {"MK3.9", "prusabuddy"},
+    {"XL", "prusabuddy"},
+    {"MK3.5", "marlin2"},
+    {"MK3", "marlin"},
+    {"MK2", "marlin"},              -- MK2.5 and MK2S included
+}
 
 --- Infer the dialect from what the plugin API lets us observe about the printer.
 -- gcode_flavor is unreadable from Lua and printer_vendor/printer_variant come back empty,
@@ -34,9 +42,10 @@ local PRUSABUDDY_FAMILIES = {"COREONE", "MK4", "MK3.9", "XL"}
 -- family rather than one exact string. Every other model is taken as marlin2.
 -- @param model string|nil printer_model, may be empty
 function M.detect(model)
-    for _, family in ipairs(PRUSABUDDY_FAMILIES) do
-        if model and model:sub(1, #family) == family then
-            return "prusabuddy"
+    for _, family in ipairs(FAMILIES) do
+        local prefix, flavor = family[1], family[2]
+        if model and model:sub(1, #prefix) == prefix then
+            return flavor
         end
     end
     return "marlin2"
@@ -49,7 +58,7 @@ end
 -- plugin runtime errors are invisible in the UI, so bad input must never throw.
 -- @param requested string|nil the firmware parameter's value
 function M.resolve(requested, model)
-    local choice = type(requested) == "string" and requested:lower():match("^%s*(.-)%s*$")
+    local choice = require("plugin_util").typed_choice(requested)
     if choice and M.FLAVORS[choice] then
         return choice
     end

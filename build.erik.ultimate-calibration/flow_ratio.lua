@@ -47,8 +47,8 @@ function execute(opts)
     end
 
     local S = util.motion_settings(bed, slot, tool, tool_count)
-    S.mode = opts.mode
-    S.pattern = opts.pattern
+    S.mode = util.typed_choice(opts.mode)
+    S.pattern = util.typed_choice(opts.pattern)
     S.speed = opts.speed
     S.bed_w, S.bed_d = bed_w, bed_d
 
@@ -79,5 +79,5 @@ function execute(opts)
 
     print(string.format(
         "Flow Ratio: %s/%s, flow %.3f..%.3f (baseline %.3f), speed %d mm/s, extruder %d",
-        opts.mode, opts.pattern, r.v_min, r.v_max, S.flow_mult, r.speed, opts.extruder))
+        S.mode, S.pattern, r.v_min, r.v_max, S.flow_mult, r.speed, opts.extruder))
 end

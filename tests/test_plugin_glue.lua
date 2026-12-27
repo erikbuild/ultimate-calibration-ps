@@ -259,4 +259,49 @@ t.test("Temp Tower takes a second material slot of a single-tool printer", funct
     end
 end)
 
+--- Every G-code line a plugin inserted, joined.
+local function inserted(rec)
+    local parts = {}
+    for _, insert in ipairs(rec.inserts) do table.insert(parts, insert.gcode) end
+    return table.concat(parts, "\n")
+end
+
+-- The Firmware field stays on auto in these two, so the printer's model decides.
+t.test("PA Pattern sets acceleration the way an MK3S reads it", function()
+    local rec = fake.run(named(fake.core_one(), "MK3S"), "pa_pattern", {accel = 1500})
+    t.eq(fake.error_shown(rec), nil)
+    local gcode = inserted(rec)
+    t.eq(gcode:find("M204 S1500", 1, true) ~= nil, true, "M204 S1500")
+    t.eq(gcode:find("M204 P", 1, true), nil, "M204 P")
+end)
+
+t.test("PA Pattern sets acceleration the way an MK3.5 reads it", function()
+    local rec = fake.run(named(fake.core_one(), "MK3.5"), "pa_pattern", {accel = 1500})
+    t.eq(fake.error_shown(rec), nil)
+    local gcode = inserted(rec)
+    t.eq(gcode:find("M204 P1500", 1, true) ~= nil, true, "M204 P1500")
+    t.eq(gcode:find("M204 S", 1, true), nil, "M204 S")
+end)
+
+t.test("Flow Ratio reads its Mode whatever its case and the spaces around it", function()
+    local typed = inserted(fake.run(fake.core_one(), "flow_ratio", {mode = " Wide "}))
+    t.eq(typed == inserted(fake.run(fake.core_one(), "flow_ratio", {mode = "wide"})), true,
+         "the plate of wide")
+    t.eq(typed ~= inserted(fake.run(fake.core_one(), "flow_ratio")), true,
+         "not the plate of the default, coarse")
+end)
+
+t.test("Flow Ratio reads its Top Pattern whatever its case and the spaces around it", function()
+    local typed = inserted(fake.run(fake.core_one(), "flow_ratio", {pattern = "MONOTONIC "}))
+    t.eq(typed == inserted(fake.run(fake.core_one(), "flow_ratio", {pattern = "monotonic"})),
+         true, "the plate of monotonic")
+    t.eq(typed ~= inserted(fake.run(fake.core_one(), "flow_ratio")), true,
+         "not the plate of the default, archimedean")
+end)
+
+t.test("Flow Ratio's summary names the mode and pattern it drew", function()
+    local rec = fake.run(fake.core_one(), "flow_ratio", {mode = "FINE", pattern = " Monotonic"})
+    t.eq(rec.printed[#rec.printed]:match("^Flow Ratio: ([^,]+),"), "fine/monotonic")
+end)
+
 t.run()

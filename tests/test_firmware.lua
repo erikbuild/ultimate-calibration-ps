@@ -9,8 +9,9 @@ local t = require("harness")
 local firmware = require("firmware")
 
 -- The CORE One (L, Oak and INDX variants included), MK4, MK3.9 and XL profiles declare
--- prusabuddy; every other model is taken as marlin2. Model strings below
--- are as reported by the Firmware Probe against real profiles, not assumed.
+-- prusabuddy, the MK2 and MK3 profiles marlin; every other model is taken as marlin2.
+-- Model strings below are as reported by the Firmware Probe against real profiles, or
+-- as Prusa's vendor file lists them, not assumed.
 t.test("INDX resolves to prusabuddy", function()
     t.eq(firmware.resolve("auto", "COREONE_INDX8T"), "prusabuddy")
 end)
@@ -50,9 +51,21 @@ t.test("detect: Buddy families are prusabuddy", function()
     end
 end)
 
+-- The MK2.5 is an MK2 with another extruder, and the MMU names are the same printers.
+t.test("detect: the MK2 and MK3 families are marlin", function()
+    for _, model in ipairs{
+        "MK2S", "MK2.5", "MK2.5S", "MK2.5SMMU2S", "MK3", "MK3S", "MK3SMMU2S", "MK3SMMU3",
+    } do
+        t.eq(firmware.detect(model), "marlin", model)
+    end
+end)
+
+-- The MK3.5 is an MK3 frame on a Buddy board whose profile declares marlin2.
 -- Also a model that only contains a family name, or could not be read at all.
 t.test("detect: every other model, or none, is marlin2", function()
-    for _, model in ipairs{"MINI", "MK3.5", "MK3.5S", "MK3S", "MK2.5S", "ENDER3", "NOT_MK4", ""} do
+    for _, model in ipairs{
+        "MINI", "MINIIS", "MK3.5", "MK3.5S", "MK3.5MMU3", "ENDER3", "NOT_MK4", "NOT_MK3", "",
+    } do
         t.eq(firmware.detect(model), "marlin2", model)
     end
     t.eq(firmware.detect(nil), "marlin2")

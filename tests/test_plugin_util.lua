@@ -25,6 +25,20 @@ t.test("parse_number falls back when a comma does not make a number", function()
     t.eq(util.parse_number("1.000,5", 9), 9)
 end)
 
+t.test("typed_choice lower-cases a typed word and drops the spaces around it", function()
+    t.eq(util.typed_choice("Wide"), "wide")
+    t.eq(util.typed_choice("  fine\t"), "fine")
+    t.eq(util.typed_choice("MONOTONIC "), "monotonic")
+    t.eq(util.typed_choice("coarse"), "coarse")
+    t.eq(util.typed_choice(""), "")
+end)
+
+t.test("typed_choice gives nothing for a value that is no text", function()
+    t.eq(util.typed_choice(nil), nil)
+    t.eq(util.typed_choice(3), nil)
+    t.eq(util.typed_choice(true), nil)
+end)
+
 t.test("bed_size knows the bed of each Prusa family", function()
     for _, case in ipairs{
         {"COREONE", 250, 220}, {"COREONEOAK", 250, 220},
