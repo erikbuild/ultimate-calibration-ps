@@ -1,0 +1,23 @@
+# ABOUTME: Publishes the plugin bundle to the Prusa Plugin Marketplace when a GitHub
+# ABOUTME: release is published. A run started by hand builds and signs but uploads nothing.
+name: Publish to Plugin Marketplace
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write # required: the run proves its identity with an OIDC token
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # The signing key is this environment's secret, and the Marketplace's trusted
+    # publisher names the environment, so a run outside it can neither sign nor upload.
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prusa3d/plugin-marketplace-publish@v1
+        with:
+          path: build.erik.ultimate-calibration
+          private-key: ${{ secrets.PRUSA_SLICER_PLUGIN_MARKETPLACE_SIGNING_KEY }}
+          dry-run: ${{ github.event_name == 'workflow_dispatch' }}

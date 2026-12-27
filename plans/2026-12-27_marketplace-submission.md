@@ -1,6 +1,6 @@
 # Submitting the bundle to the Prusa Plugin Marketplace
 
-Status: research done, nothing built, waiting for Erik's answers at the end.
+Status: answered by Erik on 2026-12-27 (see the end); the repository side is built.
 
 ## What Prusa asks for
 
@@ -122,3 +122,30 @@ Then, each needing Erik's yes: push `main`, run the dry run, and cut the release
    listed at 1.0.9.
 4. **First upload to the beta channel?** A GitHub pre-release goes to beta, which lets
    the review run before stable users see it. Recommended: yes, then a normal release.
+
+## Erik's answers, 2026-12-27
+
+"1) yes it's my domain, I control DNS.  2) yes 3) 2.0.0 4) yes"
+
+1. The id stays `build.erik.ultimate-calibration`; the namespace is proven with a TXT
+   record on `erik.build`.
+2. The workflow runs in a `release` environment with Erik as required reviewer; the
+   signing key is that environment's secret, and the trusted publisher names it.
+3. The first Marketplace version is 2.0.0.
+4. The first upload goes to the beta channel, as a GitHub pre-release.
+
+**What follows from 3 and 4 together.** The Marketplace refuses a version it already
+has, and Prusa's pages name no way to move a version from beta to stable. So the beta
+needs a version of its own: the manifest says `2.0.0-beta.1` for the pre-release and is
+bumped to `2.0.0` for the stable release. `release.sh` marks the GitHub release a
+pre-release whenever the version carries a pre-release part, so the channel follows the
+version and cannot be picked wrongly by hand. Prusa's pages do not say whether a
+version such as `2.0.0-beta.1` is accepted (they say "semantic version"); a refusal is
+reported at upload and publishes nothing.
+
+**The manual dry run** (`workflow_dispatch`, always with `dry-run`) is this plan's own
+addition: Prusa's README shows only the release trigger, so whether the action runs on
+a manual trigger is not known until it is tried.
+
+**Left for later.** The README's "install from the Marketplace" part waits until the
+listing exists. `author` stays `erik` until Erik has his author id.
