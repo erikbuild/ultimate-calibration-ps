@@ -12,8 +12,16 @@ t.test("parse_number falls back on garbage", function()
     t.eq(util.parse_number(nil, 2), 2)
 end)
 
-t.test("parse_number treats a comma decimal as garbage", function()
-    t.eq(util.parse_number("0,25", 0.5), 0.5)       -- not 0.25
+t.test("parse_number reads a decimal comma as a decimal point", function()
+    t.eq(util.parse_number("0,25", 0.5), 0.25)
+    t.eq(util.parse_number("0,005", 1), 0.005)
+    t.eq(util.parse_number(" 1,5 ", 0), 1.5)
+end)
+
+t.test("parse_number falls back when a comma does not make a number", function()
+    t.eq(util.parse_number("1,2,3", 9), 9)
+    t.eq(util.parse_number(",", 9), 9)
+    t.eq(util.parse_number("1.000,5", 9), 9)
 end)
 
 t.run()

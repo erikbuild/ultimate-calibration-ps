@@ -24,8 +24,10 @@ function M.show_error(prefix, msg)
     if not ok then print(prefix .. ": could not create the error object") end
 end
 
---- Parse a numeric string param; garbage or nil yields the fallback.
+--- Parse a numeric string param; garbage or nil yields the fallback. One comma
+--- counts as the decimal point, for people who write 0,25.
 function M.parse_number(s, default)
+    if type(s) == "string" then s = s:gsub(",", ".", 1) end
     local v = tonumber(s)
     if v == nil then return default end
     return v
