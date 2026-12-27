@@ -70,11 +70,20 @@ t.test("an unrecognised choice falls back to detection", function()
     t.eq(firmware.resolve("bogus", "COREONE_INDX8T"), "prusabuddy")
     t.eq(firmware.resolve("", "MK4S"), "prusabuddy")
     t.eq(firmware.resolve(nil, "MK4S"), "prusabuddy")
-    for _, requested in ipairs{"auto", "", "KLIPPER", "bogus"} do
+    for _, requested in ipairs{"auto", "", "bogus"} do
         t.eq(firmware.resolve(requested, "COREONE_INDX8T"), "prusabuddy", requested)
         t.eq(firmware.resolve(requested, "MINI"), "marlin2", requested)
     end
     t.eq(firmware.resolve(nil, "COREONE_INDX8T"), "prusabuddy")
+end)
+
+-- The field is free text, so people type the name as they know it.
+t.test("a choice is recognised whatever its case and surrounding spaces", function()
+    t.eq(firmware.resolve("Klipper", "COREONE_INDX8T"), "klipper")
+    t.eq(firmware.resolve("KLIPPER", "MINI"), "klipper")
+    t.eq(firmware.resolve(" rrf ", "MK4S"), "rrf")
+    t.eq(firmware.resolve("Marlin2\t", "COREONE"), "marlin2")
+    t.eq(firmware.resolve(" AUTO ", "COREONE"), "prusabuddy")
 end)
 
 -- Command dialects, cross-checked against OrcaSlicer's GCodeWriter, which already
@@ -167,6 +176,16 @@ t.test("PARAM's label lists values resolve actually accepts", function()
         end
     end
     t.eq(count > 1, true, "label should advertise more than one choice")
+end)
+
+t.test("PARAM's label lists every dialect that has a pressure-advance command", function()
+    local choices = "|" .. firmware.PARAM.label:match("%((.-)%)") .. "|"
+    for flavor in pairs(firmware.FLAVORS) do
+        if firmware.set_pressure_advance(flavor, 0) then
+            t.eq(choices:find("|" .. flavor .. "|", 1, true) ~= nil, true,
+                 "label leaves out '" .. flavor .. "'")
+        end
+    end
 end)
 
 -- `require` does not exist during the startup metadata scan, so a plugin's `info` table

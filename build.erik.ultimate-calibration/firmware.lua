@@ -9,7 +9,7 @@ local M = {}
 --- application during the startup plugin scan.
 M.PARAM = {
     name = "firmware",
-    label = "Firmware (auto|marlin|marlin2|prusabuddy|klipper|rrf)",
+    label = "Firmware (auto|marlin|marlin2|prusabuddy|klipper|rrf|repetier)",
     type = "string",
     default = "auto",
 }
@@ -43,12 +43,15 @@ function M.detect(model)
 end
 
 --- Pick a dialect from the user's choice, falling back to detection.
+-- The choice is typed into a free-text field, so its case and the spaces around it
+-- do not count.
 -- "auto", an empty value, or anything unrecognised all fall through to detection:
 -- plugin runtime errors are invisible in the UI, so bad input must never throw.
 -- @param requested string|nil the firmware parameter's value
 function M.resolve(requested, model)
-    if requested and M.FLAVORS[requested] then
-        return requested
+    local choice = type(requested) == "string" and requested:lower():match("^%s*(.-)%s*$")
+    if choice and M.FLAVORS[choice] then
+        return choice
     end
     return M.detect(model)
 end

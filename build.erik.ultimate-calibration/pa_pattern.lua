@@ -21,7 +21,7 @@ info = {
         {name = "bed_depth", label = "Bed Depth [mm]", type = "int", default = 220},
         {
             name = "firmware",
-            label = "Firmware (auto|marlin|marlin2|prusabuddy|klipper|rrf)",
+            label = "Firmware (auto|marlin|marlin2|prusabuddy|klipper|rrf|repetier)",
             type = "string",
             default = "auto",
         },
