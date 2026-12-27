@@ -9,7 +9,7 @@ import flow_gcode
 import slicer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUNDLE = os.path.join(HERE, "..", "build.erik.calibration")
+BUNDLE = os.path.join(HERE, "..", "build.erik.ultimate-calibration")
 STL = os.path.join(BUNDLE, "Voron_Design_Cube_v7.stl")
 LICENSE = os.path.join(BUNDLE, "Voron_Design_Cube_v7-LICENSE.txt")
 NOTICE = os.path.join(BUNDLE, "Voron_Design_Cube_v7-NOTICE.txt")

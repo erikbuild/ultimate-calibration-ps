@@ -7,8 +7,8 @@ import unittest
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SVG = os.path.join(HERE, "..", "build.erik.calibration", "temperature_tower_block.svg")
-WEDGE = os.path.join(HERE, "..", "build.erik.calibration", "temperature_tower_wedge.svg")
+SVG = os.path.join(HERE, "..", "build.erik.ultimate-calibration", "temperature_tower_block.svg")
+WEDGE = os.path.join(HERE, "..", "build.erik.ultimate-calibration", "temperature_tower_wedge.svg")
 NS = "{http://www.w3.org/2000/svg}"
 
 # From tests/temperature_tower_block.md (x from the left edge, z from the bottom).

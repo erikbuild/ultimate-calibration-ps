@@ -7,8 +7,8 @@ Setup: from the repo root, copy the dev bundle into the data directory, then
 launch alpha12 from a terminal so the plugin's `print` lines are visible:
 
 ```sh
-rsync -a --delete build.erik.calibration/ \
-  "$HOME/Library/Application Support/PrusaSlicer3-dev/lua/build.erik.calibration/"
+rsync -a --delete build.erik.ultimate-calibration/ \
+  "$HOME/Library/Application Support/PrusaSlicer3-dev/lua/build.erik.ultimate-calibration/"
 /Applications/PrusaSlicer-3.0.0-alpha12.app/Contents/MacOS/PrusaSlicer
 ```
 

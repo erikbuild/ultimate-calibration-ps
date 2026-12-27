@@ -4,7 +4,7 @@
 package.path = "tests/?.lua;" .. package.path
 local t = require("harness")
 
-local DIR = "build.erik.calibration/"
+local DIR = "build.erik.ultimate-calibration/"
 local PLUGINS = {"pa_pattern", "flow_ratio", "retraction", "max_volumetric_flow", "voron_cube", "temperature_tower"}
 -- Each entry reads as an action: run a test, or load the cube.
 local ENTRIES = {

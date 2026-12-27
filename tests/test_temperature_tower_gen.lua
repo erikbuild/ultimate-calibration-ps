@@ -1,7 +1,7 @@
 -- ABOUTME: Tests for the Temperature Tower planner: auto ranges per filament type, block
 -- ABOUTME: count and temperatures, base layers, insert heights, badge text, and validation.
 
-package.path = "build.erik.calibration/?.lua;tests/?.lua;" .. package.path
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
 local t = require("harness")
 local gen = require("temperature_tower_gen")
 

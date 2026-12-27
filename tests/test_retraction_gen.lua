@@ -1,7 +1,7 @@
 -- ABOUTME: Tests for the retraction tower generator: band schedule, geometry,
 -- ABOUTME: retraction-length swapping, and blob assembly invariants.
 
-package.path = "build.erik.calibration/?.lua;tests/?.lua;" .. package.path
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
 local t = require("harness")
 local gen = require("retraction_gen")
 local draw = require("draw")

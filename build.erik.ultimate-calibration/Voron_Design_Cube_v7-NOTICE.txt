@@ -10,5 +10,5 @@ This file is distributed unmodified under the GNU General Public License,
 version 3. The full text is in Voron_Design_Cube_v7-LICENSE.txt.
 SHA-256: e30c299b773bd1e1134c40edda44683ed7d35c6d12c7e9470891d94d354729ab
 
-The rest of this bundle (build.erik.calibration) is licensed under
+The rest of this bundle (build.erik.ultimate-calibration) is licensed under
 OCL v1.1 + SWAtt v1; the cube is a separate work shipped alongside it.

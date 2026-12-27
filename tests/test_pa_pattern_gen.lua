@@ -1,7 +1,7 @@
 -- ABOUTME: Tests for the PA pattern generator: speed resolution, layout math,
 -- ABOUTME: bed clamping, and the per-layer blob assembly invariants.
 
-package.path = "build.erik.calibration/?.lua;tests/?.lua;" .. package.path
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
 local t = require("harness")
 local gen = require("pa_pattern_gen")
 local draw = require("draw")

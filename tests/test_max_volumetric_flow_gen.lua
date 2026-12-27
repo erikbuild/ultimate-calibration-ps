@@ -1,7 +1,7 @@
 -- ABOUTME: Tests for the Max Volumetric Flow generator: bead geometry, Orca's per-layer
 -- ABOUTME: speed schedule, validation, and the note badge text.
 
-package.path = "build.erik.calibration/?.lua;tests/?.lua;" .. package.path
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
 local t = require("harness")
 local gen = require("max_volumetric_flow_gen")
 

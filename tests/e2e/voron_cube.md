@@ -4,8 +4,8 @@ Setup: from the repo root, copy the dev bundle into the data directory, launch
 alpha12, then **Plugins ▸ Rescan Plugins**:
 
 ```sh
-rsync -a --delete build.erik.calibration/ \
-  "$HOME/Library/Application Support/PrusaSlicer3-dev/lua/build.erik.calibration/"
+rsync -a --delete build.erik.ultimate-calibration/ \
+  "$HOME/Library/Application Support/PrusaSlicer3-dev/lua/build.erik.ultimate-calibration/"
 ```
 
 ## Fixture for the headless e2e

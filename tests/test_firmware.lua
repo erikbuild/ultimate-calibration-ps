@@ -3,7 +3,7 @@
 
 -- Run from the repo root: lua5.4 tests/test_firmware.lua
 
-package.path = "build.erik.calibration/?.lua;tests/?.lua;" .. package.path
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
 
 local t = require("harness")
 local firmware = require("firmware")
@@ -174,7 +174,7 @@ end)
 -- real plugin file in a bare environment (no `require`, as the scan provides) and check
 -- the two definitions still agree.
 t.test("pa_pattern's inline firmware param matches firmware.PARAM", function()
-    local path = "build.erik.calibration/pa_pattern.lua"
+    local path = "build.erik.ultimate-calibration/pa_pattern.lua"
     local source = assert(io.open(path)):read("a")
     local env = {string = string, table = table, math = math, pcall = pcall}
     local chunk = assert(load(source, path, "t", env))
@@ -203,7 +203,7 @@ end)
 -- standard libraries.
 t.test("pa_pattern's file scope runs in an empty environment", function()
     local plugin = {}
-    local ok, err = pcall(assert(loadfile("build.erik.calibration/pa_pattern.lua", "t", plugin)))
+    local ok, err = pcall(assert(loadfile("build.erik.ultimate-calibration/pa_pattern.lua", "t", plugin)))
     t.eq(ok, true, "file scope must not use any global: " .. tostring(err))
     t.eq(type(plugin.info), "table", "plugin must define a global info table")
 end)

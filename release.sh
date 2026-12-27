@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 
-BUNDLE=build.erik.calibration
+BUNDLE=build.erik.ultimate-calibration
 VERSION=$(python3 -c "import json; print(json.load(open('$BUNDLE/manifest.json'))['version'])")
 TAG="v$VERSION"
 ZIP="$BUNDLE-$TAG.zip"

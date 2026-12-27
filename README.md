@@ -6,7 +6,7 @@ Printer calibration tools for the Lua plugin system introduced in PrusaSlicer 3.
 
 ## Plugins
 
-The `build.erik.calibration` bundle contains:
+The `build.erik.ultimate-calibration` bundle contains:
 
 - **PA Pattern** — the Ellis pressure-advance calibration pattern:
   V-chevrons printed at stepped PA values with printed value labels.
@@ -51,9 +51,11 @@ The `build.erik.calibration` bundle contains:
 
 ## Install
 
-Copy (or symlink) the `build.erik.calibration` directory into PrusaSlicer's
+Copy (or symlink) the `build.erik.ultimate-calibration` directory into PrusaSlicer's
 user plugin folder, then **Menu ▸ Plugins ▸ Rescan plugins**. The tools
-appear under **Plugins ▸ Ultimate Calibration**:
+appear under **Plugins ▸ Ultimate Calibration**. If that folder holds a
+`build.erik.calibration` directory from an earlier install, delete it;
+PrusaSlicer would list both sets of tools:
 
 | OS | Plugin folder |
 |---|---|

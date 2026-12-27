@@ -3,7 +3,7 @@
 
 -- Run from the repo root: lua5.4 tests/test_flow_ratio_gen.lua
 
-package.path = "build.erik.calibration/?.lua;tests/?.lua;" .. package.path
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
 local t = require("harness")
 local gen = require("flow_ratio_gen")
 local draw = require("draw")

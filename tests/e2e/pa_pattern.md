@@ -2,8 +2,8 @@
 
 Run against PrusaSlicer 3.0.0-alpha11, launched from a terminal with
 `--loglevel 5` so `print()` output is visible. The bundle must be present in
-`~/Library/Application Support/PrusaSlicer3-dev/lua/build.erik.calibration`
-(symlink or copy of this repo's `build.erik.calibration`).
+`~/Library/Application Support/PrusaSlicer3-dev/lua/build.erik.ultimate-calibration`
+(symlink or copy of this repo's `build.erik.ultimate-calibration`).
 
 ## Load
 - [ ] Menu ▸ Plugins ▸ Rescan Plugins; *PA Pattern* appears under Calibration.

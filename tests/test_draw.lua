@@ -1,7 +1,7 @@
 -- ABOUTME: Tests for the G-code drawing library: flow math, moves, boxes, digits.
 -- ABOUTME: Pure-Lua; parses emitted G-code strings to verify coordinates and E values.
 
-package.path = "build.erik.calibration/?.lua;tests/?.lua;" .. package.path
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
 local t = require("harness")
 local draw = require("draw")
 

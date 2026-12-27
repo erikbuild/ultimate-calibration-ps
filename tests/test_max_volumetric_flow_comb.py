@@ -7,7 +7,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SVG = os.path.join(HERE, "..", "build.erik.calibration", "max_volumetric_flow_comb.svg")
+SVG = os.path.join(HERE, "..", "build.erik.ultimate-calibration", "max_volumetric_flow_comb.svg")
 NS = "{http://www.w3.org/2000/svg}"
 
 

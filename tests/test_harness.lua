@@ -1,7 +1,7 @@
 -- ABOUTME: Tests for the test harness's own assertion helpers.
 -- ABOUTME: Keeps near() honest since every numeric test depends on it.
 
-package.path = "build.erik.calibration/?.lua;tests/?.lua;" .. package.path
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
 local t = require("harness")
 
 t.test("near passes within tolerance", function()

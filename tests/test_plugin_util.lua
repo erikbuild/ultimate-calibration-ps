@@ -1,7 +1,7 @@
 -- ABOUTME: Tests for the shared glue helpers: numeric string parsing.
 -- ABOUTME: show_error/guarded need the live api and are exercised in e2e.
 
-package.path = "build.erik.calibration/?.lua;tests/?.lua;" .. package.path
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
 local t = require("harness")
 local util = require("plugin_util")
 
