@@ -118,6 +118,25 @@ t.test("temperature rounds to whole degrees in each dialect's command", function
     end
 end)
 
+-- Cross-checked against PrusaSlicer's GCodeWriter::set_acceleration_internal for the
+-- two dialects where M204 S does not do the job.
+t.test("acceleration follows each dialect", function()
+    for _, case in ipairs{
+        {"marlin", "M204 S4000"},
+        {"marlin2", "M204 S4000"},
+        {"prusabuddy", "M204 S4000"},
+        {"klipper", "M204 S4000"},
+        {"rrf", "M204 P4000"},
+        {"repetier", "M201 X4000 Y4000"},
+    } do
+        t.eq(firmware.set_acceleration(case[1], 4000), case[2], case[1])
+    end
+end)
+
+t.test("acceleration is emitted as a whole number", function()
+    t.eq(firmware.set_acceleration("rrf", 2500.6), "M204 P2501")
+end)
+
 t.test("pressure advance follows each dialect", function()
     t.eq(firmware.set_pressure_advance("marlin2", 0.045), "M900 K0.045")
     t.eq(firmware.set_pressure_advance("prusabuddy", 0.045), "M572 S0.045")

@@ -137,7 +137,7 @@ function M.build(S)
         -- immediate M83 every relative E below becomes an absolute target
         draw.emit(w, "M83")
         if S.accel and S.accel > 0 then
-            draw.emit(w, string.format("M204 S%d", S.accel))
+            draw.emit(w, firmware.set_acceleration(S.flavor, S.accel))
         end
         if i == 1 then
             draw.emit(w, firmware.set_pressure_advance(S.flavor, S.pa_start))

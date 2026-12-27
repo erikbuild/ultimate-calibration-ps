@@ -84,6 +84,21 @@ function M.set_temperature(flavor, celsius)
     return string.format("M104 S%d", degrees)
 end
 
+--- Set the acceleration of printing moves.
+-- RepRapFirmware reads M204 S only while it emulates Marlin, and Repetier's M204
+-- sets PID values, so both get the command PrusaSlicer writes for them.
+-- @param flavor string a value from M.FLAVORS
+-- @param accel number acceleration [mm/s^2]; emitted as a whole number
+function M.set_acceleration(flavor, accel)
+    local value = math.floor(accel + 0.5)
+    if flavor == "rrf" then
+        return string.format("M204 P%d", value)
+    elseif flavor == "repetier" then
+        return string.format("M201 X%d Y%d", value, value)
+    end
+    return string.format("M204 S%d", value)
+end
+
 --- Set the pressure advance / linear advance factor.
 -- Returns nil where the dialect has no equivalent, so a caller can skip the
 -- calibration rather than emit a command the controller will ignore or misread.

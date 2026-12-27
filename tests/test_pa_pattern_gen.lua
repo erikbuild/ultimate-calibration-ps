@@ -115,6 +115,14 @@ t.test("accel > 0 emits M204 in every blob", function()
     end
 end)
 
+t.test("an rrf pattern sets acceleration with M204 P", function()
+    local r = gen.build(settings({accel = 4000, flavor = "rrf"}))
+    for i, layer in ipairs(r.layers) do
+        t.eq(layer.gcode:find("M204 P4000", 1, true) ~= nil, true, "M204 P " .. i)
+        t.eq(layer.gcode:find("M204 S", 1, true), nil, "no M204 S " .. i)
+    end
+end)
+
 t.test("a chevron-only layer sets PA once per column", function()
     local r = gen.build(settings())
     local n = 0
