@@ -36,3 +36,23 @@ relative E enabled.
 - [Y] Re-slice after the Orca-coupon geometry change (30x20 pads, 18x10 top
       tabs, horizontal digits): plate matches Orca's silhouette, digits
       centered and legible in preview.
+
+## 3.0.0-beta1
+
+Run 2026-12-26 (Claude, driving the GUI in the background with cua-driver),
+bundle 0.12.0 as `build.erik.ultimate-calibration`, vendor bundle 1.0.31,
+single-tool CORE One 0.4, Prusament ASA. The slicer ran on a copy of the data
+directory (`--datadir <copy> --no-single-instance`).
+
+- [Y] Startup log: no `Failed loading plugin` line for the bundle; the
+      generator modules are passed over like `draw.lua` (`Missing info table`).
+- [Y] **Plugins ▸ Ultimate Calibration ▸ run Flow Ratio** opens the dialog with
+      coarse / archimedean / 0 / 250 / 220.
+- [Y] Run prints `Flow Ratio: coarse/archimedean, flow 0.950..1.050 (baseline
+      1.000), speed 150 mm/s`.
+- [Y] The saved project holds 10 custom G-code items at 0.1, 0.3 … 1.9, the
+      first starting `; FLOW_RATIO layer 1`, and layer height 0.2, first layer
+      0.2, no brim, 0 skirts.
+- [Y] Sliced headless, its G-code carries 10 `; FLOW_RATIO layer <i>` markers.
+
+Not checked in this run: the preview, the pads' flow values, the print.
