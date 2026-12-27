@@ -13,10 +13,11 @@ info = {
          default = "2"},
         {name = "ret_step", label = "Step [mm per 1mm band]", type = "string",
          default = "0.1"},
-        {name = "bed_width", label = "Bed Width [mm]", type = "int",
-         default = 250},
-        {name = "bed_depth", label = "Bed Depth [mm]", type = "int",
-         default = 220},
+        {name = "extruder", label = "Tool/Extruder", type = "int", default = 1},
+        {name = "bed_width", label = "Bed Width [mm] (0 = from the printer)", type = "int",
+         default = 0},
+        {name = "bed_depth", label = "Bed Depth [mm] (0 = from the printer)", type = "int",
+         default = 0},
     },
 }
 
@@ -34,46 +35,22 @@ function execute(opts)
         return
     end
 
-    local S = {
-        ret_start = util.parse_number(opts.ret_start, 0),
-        ret_end = util.parse_number(opts.ret_end, 2),
-        ret_step = util.parse_number(opts.ret_step, 0.1),
-        bed_w = opts.bed_width,
-        bed_d = opts.bed_depth,
-        nozzle = util.guarded(0.4, function()
-            return bed:printer_config().tools[1]:nozzle_diameter()
-        end),
-        perimeter_speed = util.guarded(0, function()
-            return bed:print_presets():value("perimeter_speed")
-        end),
-        travel_speed = util.guarded(150, function()
-            return bed:print_presets():value("travel_speed")
-        end),
-        vol_cap = util.guarded(0, function()
-            return bed:material_presets(0):value("filament_max_volumetric_speed")
-        end),
-        filament_d = util.guarded(1.75, function()
-            return bed:material_presets(0):value("filament_diameter")
-        end),
-        flow_mult = util.guarded(1.0, function()
-            return bed:material_presets(0):value("extrusion_multiplier")
-        end),
-        retract = util.guarded(0.8, function()
-            return bed:print_presets():value("retract_length")
-        end),
-        retract_speed = util.guarded(35, function()
-            return bed:print_presets():value("retract_speed")
-        end),
-        deretract_speed = util.guarded(0, function()
-            return bed:print_presets():value("deretract_speed")
-        end),
-        zhop = util.guarded(0.5, function()
-            return bed:print_presets():value("retract_lift")
-        end),
-        retract_layer_change = util.guarded(true, function()
-            return bed:print_presets():value("retract_layer_change")
-        end),
-    }
+    local slot, tool, tool_count = util.resolve_tool(bed, opts.extruder)
+    if not slot then
+        util.show_error("Retraction", "RET: BAD EXTRUDER")
+        return
+    end
+    local bed_w, bed_d = util.resolve_bed_size(bed, opts.bed_width, opts.bed_depth)
+    if not (bed_w and bed_d) then
+        util.show_error("Retraction", "RET: SET BED SIZE")
+        return
+    end
+
+    local S = util.motion_settings(bed, slot, tool, tool_count)
+    S.ret_start = util.parse_number(opts.ret_start, 0)
+    S.ret_end = util.parse_number(opts.ret_end, 2)
+    S.ret_step = util.parse_number(opts.ret_step, 0.1)
+    S.bed_w, S.bed_d = bed_w, bed_d
 
     local r = gen.build(S)
     if not r.valid then
@@ -87,7 +64,7 @@ function execute(opts)
 
     -- Known layer grid: the handle's slicing must match the blob z schedule.
     bed:print_presets():set("layer_height", S.nozzle / 2)
-    bed:print_presets():set("first_layer_height", S.nozzle / 2)
+    util.set_first_layer_height(bed, tool, tool_count, S.nozzle / 2)
     bed:print_presets():set("brim_type", "no_brim")
     bed:print_presets():set("skirts", 0)
 
@@ -101,11 +78,12 @@ function execute(opts)
     api.project:add_object{
         mesh = api.make_cylinder(r.handle.diameter / 2, r.handle.height),
         type = VolumeType.Solid,
+        object_params = {extruder = opts.extruder},
     }
 
     -- the top band the tower actually prints, which the step may not reach
     local top_len = S.ret_start + (r.bands - 1) * S.ret_step
     print(string.format(
-        "Retraction: %.2f..%.2f step %.2f (%d bands to %.1f mm), speed %d mm/s",
-        S.ret_start, top_len, S.ret_step, r.bands, r.tower_top, r.speed))
+        "Retraction: %.2f..%.2f step %.2f (%d bands to %.1f mm), speed %d mm/s, extruder %d",
+        S.ret_start, top_len, S.ret_step, r.bands, r.tower_top, r.speed, opts.extruder))
 end

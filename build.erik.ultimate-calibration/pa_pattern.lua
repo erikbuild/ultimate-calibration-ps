@@ -17,8 +17,9 @@ info = {
         {name = "pa_step", label = "PA Step", type = "string", default = "0.005"},
         {name = "speed", label = "Speed [mm/s] (0 = auto)", type = "int", default = 0},
         {name = "accel", label = "Acceleration [mm/s^2] (0 = leave alone)", type = "int", default = 0},
-        {name = "bed_width", label = "Bed Width [mm]", type = "int", default = 250},
-        {name = "bed_depth", label = "Bed Depth [mm]", type = "int", default = 220},
+        {name = "extruder", label = "Tool/Extruder", type = "int", default = 1},
+        {name = "bed_width", label = "Bed Width [mm] (0 = from the printer)", type = "int", default = 0},
+        {name = "bed_depth", label = "Bed Depth [mm] (0 = from the printer)", type = "int", default = 0},
         {
             name = "firmware",
             label = "Firmware (auto|marlin|marlin2|prusabuddy|klipper|rrf|repetier)",
@@ -48,52 +49,28 @@ function execute(opts)
         return
     end
 
-    local S = {
-        pa_start = util.parse_number(opts.pa_start, 0),
-        pa_end = util.parse_number(opts.pa_end, 0.08),
-        pa_step = util.parse_number(opts.pa_step, 0.005),
-        speed = opts.speed,
-        accel = opts.accel,
-        bed_w = opts.bed_width,
-        bed_d = opts.bed_depth,
-        flavor = flavor,
-        layer_height = util.guarded(0.2, function()
-            return bed:print_presets():value("layer_height")
-        end),
-        nozzle = util.guarded(0.4, function()
-            return bed:printer_config().tools[1]:nozzle_diameter()
-        end),
-        perimeter_speed = util.guarded(0, function()
-            return bed:print_presets():value("perimeter_speed")
-        end),
-        travel_speed = util.guarded(150, function()
-            return bed:print_presets():value("travel_speed")
-        end),
-        vol_cap = util.guarded(0, function()
-            return bed:material_presets(0):value("filament_max_volumetric_speed")
-        end),
-        filament_d = util.guarded(1.75, function()
-            return bed:material_presets(0):value("filament_diameter")
-        end),
-        flow_mult = util.guarded(1.0, function()
-            return bed:material_presets(0):value("extrusion_multiplier")
-        end),
-        retract = util.guarded(0.8, function()
-            return bed:print_presets():value("retract_length")
-        end),
-        retract_speed = util.guarded(35, function()
-            return bed:print_presets():value("retract_speed")
-        end),
-        deretract_speed = util.guarded(0, function()
-            return bed:print_presets():value("deretract_speed")
-        end),
-        zhop = util.guarded(0.5, function()
-            return bed:print_presets():value("retract_lift")
-        end),
-        retract_layer_change = util.guarded(true, function()
-            return bed:print_presets():value("retract_layer_change")
-        end),
-    }
+    local slot, tool, tool_count = util.resolve_tool(bed, opts.extruder)
+    if not slot then
+        util.show_error("PA Pattern", "PA: BAD EXTRUDER")
+        return
+    end
+    local bed_w, bed_d = util.resolve_bed_size(bed, opts.bed_width, opts.bed_depth)
+    if not (bed_w and bed_d) then
+        util.show_error("PA Pattern", "PA: SET BED SIZE")
+        return
+    end
+
+    local S = util.motion_settings(bed, slot, tool, tool_count)
+    S.pa_start = util.parse_number(opts.pa_start, 0)
+    S.pa_end = util.parse_number(opts.pa_end, 0.08)
+    S.pa_step = util.parse_number(opts.pa_step, 0.005)
+    S.speed = opts.speed
+    S.accel = opts.accel
+    S.bed_w, S.bed_d = bed_w, bed_d
+    S.flavor = flavor
+    S.layer_height = util.guarded(0.2, function()
+        return bed:print_presets():value("layer_height")
+    end)
 
     if S.pa_start < 0 or S.pa_step <= 0 or S.pa_end < S.pa_start + S.pa_step then
         util.show_error("PA Pattern", "PA: BAD RANGE")
@@ -104,7 +81,7 @@ function execute(opts)
 
     -- Known layer grid (first_layer_height is unreadable but settable), and keep
     -- slicer-drawn loops out of the pattern area.
-    bed:print_presets():set("first_layer_height", S.layer_height)
+    util.set_first_layer_height(bed, tool, tool_count, S.layer_height)
     bed:print_presets():set("brim_type", "no_brim")
     bed:print_presets():set("skirts", 0)
 
@@ -118,10 +95,12 @@ function execute(opts)
     api.project:add_object{
         mesh = api.make_cube(gen.HANDLE_XY, gen.HANDLE_XY, r.handle.height),
         type = VolumeType.Solid,
+        object_params = {extruder = opts.extruder},
     }
 
-    print(string.format("PA Pattern: %s, PA %g..%g step %g, speed %d mm/s",
-                        flavor, S.pa_start, r.pa_end_effective, S.pa_step, r.speed))
+    print(string.format("PA Pattern: %s, PA %g..%g step %g, speed %d mm/s, extruder %d",
+                        flavor, S.pa_start, r.pa_end_effective, S.pa_step, r.speed,
+                        opts.extruder))
     if r.clamped then
         print(string.format("PA Pattern: range clamped to fit the bed; PA End now %g",
                             r.pa_end_effective))

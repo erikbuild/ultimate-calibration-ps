@@ -1,0 +1,125 @@
+-- ABOUTME: Runs each plugin's execute() against a stand-in for the slicer's API and
+-- ABOUTME: checks what it does to the project: the bed it draws on and the tool it uses.
+
+package.path = "build.erik.ultimate-calibration/?.lua;tests/?.lua;" .. package.path
+local t = require("harness")
+local fake = require("fake_slicer")
+
+-- The three plugins that draw their own G-code around a handle object.
+local DRAWN = {
+    {file = "pa_pattern", name = "PA Pattern", code = "PA"},
+    {file = "flow_ratio", name = "Flow Ratio", code = "FLOW"},
+    {file = "retraction", name = "Retraction", code = "RET"},
+}
+
+--- Every blob ends parked over the handle, which the slicer puts at the bed's centre.
+local function parks_at(rec, x, y)
+    local move = string.format("G1 X%.3f Y%.3f F", x, y)
+    for i, insert in ipairs(rec.inserts) do
+        if not insert.gcode:find(move, 1, true) then return false, i end
+    end
+    return #rec.inserts > 0
+end
+
+--- Speeds [mm/s] of the retraction moves in the plugin's G-code, as a set.
+local function retract_speeds(rec)
+    local speeds = {}
+    for _, insert in ipairs(rec.inserts) do
+        for feed in insert.gcode:gmatch("G1 E%-[%d.]+ F(%d+)") do
+            speeds[tonumber(feed) / 60] = true
+        end
+    end
+    return speeds
+end
+
+local function only(set, value)
+    local n = 0
+    for _ in pairs(set) do n = n + 1 end
+    return n == 1 and set[value] == true
+end
+
+for _, plugin in ipairs(DRAWN) do
+    local name = plugin.name
+
+    t.test(name .. " draws around the centre of the printer's own bed", function()
+        local rec = fake.run(fake.indx(), plugin.file)
+        t.eq(fake.error_shown(rec), nil)
+        t.eq(parks_at(rec, 124, 102.5), true)       -- 248 x 205
+    end)
+
+    t.test(name .. " lets a typed bed size win", function()
+        local rec = fake.run(fake.indx(), plugin.file, {bed_width = 300, bed_depth = 280})
+        t.eq(fake.error_shown(rec), nil)
+        t.eq(parks_at(rec, 150, 140), true)
+    end)
+
+    t.test(name .. " asks for a bed size on a printer it does not know", function()
+        local printer = fake.core_one()
+        printer.printer.printer_model = "VORON24"
+        local rec = fake.run(printer, plugin.file)
+        t.eq(fake.error_shown(rec), plugin.code .. ": SET BED SIZE")
+        t.eq(#rec.inserts, 0)
+        t.eq(#rec.sets, 0)
+    end)
+
+    t.test(name .. " takes a typed bed size on a printer it does not know", function()
+        local printer = fake.core_one()
+        printer.printer.printer_model = "VORON24"
+        local rec = fake.run(printer, plugin.file, {bed_width = 350, bed_depth = 350})
+        t.eq(fake.error_shown(rec), nil)
+        t.eq(parks_at(rec, 175, 175), true)
+    end)
+
+    t.test(name .. " prints with the tool it is given, and that tool's settings", function()
+        local rec = fake.run(fake.indx(), plugin.file, {extruder = 3})
+        t.eq(fake.error_shown(rec), nil)
+        t.eq(rec.objects[1].object_params.extruder, 3)
+        t.eq(only(retract_speeds(rec), 50), true, "tool 3 retracts at 50 mm/s")
+    end)
+
+    t.test(name .. " prints with tool 1 unless told otherwise", function()
+        local rec = fake.run(fake.indx(), plugin.file)
+        t.eq(rec.objects[1].object_params.extruder, 1)
+        t.eq(only(retract_speeds(rec), 40), true, "tool 1 retracts at 40 mm/s")
+    end)
+
+    t.test(name .. " reads a single-tool printer's print preset", function()
+        local rec = fake.run(fake.core_one(), plugin.file)
+        t.eq(fake.error_shown(rec), nil)
+        t.eq(parks_at(rec, 125, 110), true)         -- 250 x 220
+        t.eq(only(retract_speeds(rec), 45), true, "the print preset retracts at 45 mm/s")
+    end)
+
+    t.test(name .. " refuses a tool the printer lacks", function()
+        local rec = fake.run(fake.indx(), plugin.file, {extruder = 9})
+        t.eq(fake.error_shown(rec), plugin.code .. ": BAD EXTRUDER")
+        t.eq(#rec.inserts, 0)
+        t.eq(#rec.sets, 0)
+    end)
+
+    t.test(name .. " sets the first layer height where the tool reads it", function()
+        local boxes = {}
+        for _, write in ipairs(fake.run(fake.indx(), plugin.file, {extruder = 3}).sets) do
+            if write.key == "first_layer_height" then table.insert(boxes, write.box) end
+        end
+        t.eq(table.concat(boxes, ","), "print,tool3")
+    end)
+end
+
+t.test("Flow Ratio steps around the multiplier of the tool's own filament", function()
+    local rec = fake.run(fake.indx(), "flow_ratio", {extruder = 3})
+    t.eq(rec.printed[#rec.printed]:find("baseline 0.930", 1, true) ~= nil, true,
+         rec.printed[#rec.printed])
+end)
+
+t.test("Flow Ratio and Retraction slice at half the nozzle of the tool they print with", function()
+    for _, file in ipairs{"flow_ratio", "retraction"} do
+        local layer_height
+        for _, write in ipairs(fake.run(fake.indx(), file, {extruder = 3}).sets) do
+            if write.key == "layer_height" then layer_height = write.value end
+        end
+        t.eq(layer_height, 0.3, file)               -- tool 3 has a 0.6 nozzle
+    end
+end)
+
+t.run()
