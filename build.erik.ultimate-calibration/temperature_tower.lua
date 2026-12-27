@@ -23,19 +23,12 @@ function execute(opts)
 
     local bed = api.project:current_bed()
 
-    -- extruder ids are material slots; a slot or tool that doesn't exist throws
     local extruder = opts.extruder
-    -- a single-tool printer with an MMU has several slots on tool 1
-    local tool_count = util.guarded(1, function() return bed:printer_config().tool_count end)
-    local tool = (tool_count == 1) and 1 or extruder
-    if extruder < 1 or not pcall(function()
-        bed:material_presets(extruder - 1)
-        bed:tool_print_presets(tool - 1)
-    end) then
+    local slot, tool = util.resolve_tool(bed, extruder)
+    if not slot then
         util.show_error("Temperature Tower", "TEMPTOWER: BAD EXTRUDER")
         return
     end
-    local slot = bed:material_presets(extruder - 1)
 
     -- sequential printing drops layer custom G-code
     if util.guarded(false, function() return bed:print_presets():value("complete_objects") end) == true then

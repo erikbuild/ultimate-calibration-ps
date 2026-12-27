@@ -122,4 +122,94 @@ t.test("Flow Ratio and Retraction slice at half the nozzle of the tool they prin
     end
 end)
 
+-- The two plugins that build their object from the bundle's SVG profiles.
+local tower_gen = require("temperature_tower_gen")
+local flow_gen = require("max_volumetric_flow_gen")
+
+--- Give a printer's slicer the bundle's SVGs, embossed at the widths the plugins check.
+local function with_profiles(printer)
+    local function profile(width)
+        return {min_x = 0, max_x = width, min_y = 0, max_y = 10, min_z = 0, max_z = 1}
+    end
+    printer.svg_bounds = {
+        [tower_gen.BLOCK_SVG] = profile(tower_gen.BLOCK_W_TOP),
+        [tower_gen.WEDGE_SVG] = profile(5),
+        [flow_gen.COMB_SVG] = profile(flow_gen.COMB_W),
+    }
+    return printer
+end
+
+local function named(printer, model)
+    printer.printer.printer_model = model
+    return printer
+end
+
+local function boxes_written(rec, key)
+    local boxes = {}
+    for _, write in ipairs(rec.sets) do
+        if write.key == key then table.insert(boxes, write.box) end
+    end
+    return table.concat(boxes, ",")
+end
+
+t.test("Max Volumetric Speed checks its tower against the printer's own bed", function()
+    local rec = fake.run(with_profiles(named(fake.core_one(), "MINI")), "max_volumetric_flow")
+    t.eq(fake.error_shown(rec), "MAXFLOW: BED TOO SMALL")      -- 180 mm wide
+end)
+
+t.test("Max Volumetric Speed lets a typed bed width win", function()
+    local rec = fake.run(with_profiles(named(fake.core_one(), "MINI")), "max_volumetric_flow",
+                         {bed_width = 250})
+    t.eq(fake.error_shown(rec), nil)
+    t.eq(#rec.objects, 1)
+end)
+
+t.test("Max Volumetric Speed asks for a bed width on a printer it does not know", function()
+    local rec = fake.run(with_profiles(named(fake.core_one(), "VORON24")), "max_volumetric_flow")
+    t.eq(fake.error_shown(rec), "MAXFLOW: SET BED WIDTH")
+    t.eq(#rec.sets, 0)
+end)
+
+t.test("Max Volumetric Speed refuses a tool the printer lacks", function()
+    local rec = fake.run(with_profiles(fake.indx()), "max_volumetric_flow", {extruder = 9})
+    t.eq(fake.error_shown(rec), "MAXFLOW: BAD EXTRUDER")
+    t.eq(#rec.sets, 0)
+end)
+
+t.test("Max Volumetric Speed prints with the tool it is given and lifts that tool's limits", function()
+    local rec = fake.run(with_profiles(fake.indx()), "max_volumetric_flow", {extruder = 3})
+    t.eq(fake.error_shown(rec), nil)
+    t.eq(rec.objects[1].object_params.extruder, 3)
+    t.eq(boxes_written(rec, "filament_max_volumetric_speed"), "slot3")
+    t.eq(boxes_written(rec, "first_layer_height"), "print,tool3")
+end)
+
+t.test("Max Volumetric Speed writes no tool preset on a single-tool printer", function()
+    local rec = fake.run(with_profiles(fake.core_one()), "max_volumetric_flow")
+    t.eq(fake.error_shown(rec), nil)
+    t.eq(boxes_written(rec, "first_layer_height"), "print")
+end)
+
+t.test("Temp Tower refuses a tool the printer lacks", function()
+    local rec = fake.run(with_profiles(fake.indx()), "temperature_tower", {extruder = 9})
+    t.eq(fake.error_shown(rec), "TEMPTOWER: BAD EXTRUDER")
+    t.eq(#rec.inserts, 0)
+end)
+
+t.test("Temp Tower prints with the tool it is given", function()
+    local rec = fake.run(with_profiles(fake.indx()), "temperature_tower", {extruder = 3})
+    t.eq(fake.error_shown(rec), nil)
+    t.eq(rec.objects[1].object_params.extruder, 3)
+    t.eq(rec.printed[#rec.printed]:match("T%d+$"), "T2", rec.printed[#rec.printed])
+end)
+
+t.test("Temp Tower takes a second material slot of a single-tool printer", function()
+    local printer = with_profiles(fake.core_one())
+    table.insert(printer.slots, {filament_type = "PETG", temperature = 240})
+    local rec = fake.run(printer, "temperature_tower", {extruder = 2})
+    t.eq(fake.error_shown(rec), nil)
+    t.eq(rec.objects[1].object_params.extruder, 2)
+    t.eq(rec.printed[#rec.printed]:match("T%d+$"), "T0", rec.printed[#rec.printed])
+end)
+
 t.run()

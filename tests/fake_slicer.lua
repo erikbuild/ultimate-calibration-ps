@@ -74,6 +74,7 @@ local function api_for(bed, rec, printer)
         },
         make_cube = function(x, y, z) return mesh("cube") end,
         make_cylinder = function(r, h) return mesh("cylinder") end,
+        make_cone = function(r, h) return mesh("cone") end,
         get_default_font = function() return "font" end,
         emboss_text = function(def)
             local m = mesh("text", text_bounds)
@@ -92,7 +93,7 @@ function M.run(printer, plugin, overrides)
     local bed, rec = M.bed(printer)
     local saved = {api = _G.api, VolumeType = _G.VolumeType, print = _G.print}
     _G.api = api_for(bed, rec, printer)
-    _G.VolumeType = {Solid = "solid", Modifier = "modifier"}
+    _G.VolumeType = {Solid = "solid", Modifier = "modifier", Negative = "negative"}
     _G.print = function(...)
         local parts = {}
         for i = 1, select("#", ...) do parts[i] = tostring((select(i, ...))) end

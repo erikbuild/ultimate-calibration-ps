@@ -15,7 +15,7 @@ info = {
         {name = "flow_step", label = "Step [mm^3/s per mm]", type = "string", default = "0.5"},
         {name = "extruder", label = "Tool/Extruder", type = "int", default = 1},
         {name = "note", label = "Note (badge line 2)", type = "string", default = ""},
-        {name = "bed_width", label = "Bed Width [mm]", type = "int", default = 250},
+        {name = "bed_width", label = "Bed Width [mm] (0 = from the printer)", type = "int", default = 0},
     },
 }
 
@@ -25,19 +25,17 @@ function execute(opts)
 
     local bed = api.project:current_bed()
 
-    -- extruder ids are material slots; a slot or tool that doesn't exist throws
     local extruder = opts.extruder
-    -- a single-tool printer with an MMU has several slots on tool 1
-    local tool_count = util.guarded(1, function() return bed:printer_config().tool_count end)
-    local tool = (tool_count == 1) and 1 or extruder
-    if extruder < 1 or not pcall(function()
-        bed:material_presets(extruder - 1)
-        bed:tool_print_presets(tool - 1)
-    end) then
+    local slot, tool, tool_count = util.resolve_tool(bed, extruder)
+    if not slot then
         util.show_error("Max Volumetric Speed", "MAXFLOW: BAD EXTRUDER")
         return
     end
-    local slot = bed:material_presets(extruder - 1)
+    local bed_w = util.resolve_bed_size(bed, opts.bed_width, 0)
+    if not bed_w then
+        util.show_error("Max Volumetric Speed", "MAXFLOW: SET BED WIDTH")
+        return
+    end
 
     local S = {
         flow_start = util.parse_number(opts.flow_start, 5),
@@ -55,7 +53,7 @@ function execute(opts)
             return bed:printer_config().tools[tool]:feature("nozzle_high_flow")
         end),
         note = opts.note or "",
-        bed_w = opts.bed_width,
+        bed_w = bed_w,
     }
     if S.temperature == false then S.temperature = nil end
 
