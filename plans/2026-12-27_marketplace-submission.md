@@ -1,0 +1,124 @@
+# Submitting the bundle to the Prusa Plugin Marketplace
+
+Status: research done, nothing built, waiting for Erik's answers at the end.
+
+## What Prusa asks for
+
+Read on 2026-12-27 from Prusa's own pages; the Marketplace calls itself a beta, so
+check again before the release.
+
+- <https://plugin-marketplace.prusa3d.com/docs> (`/docs/bundle`, `/docs/namespaces`,
+  `/docs/github-actions`, `/docs/publish-from-console`) and `/become-author`
+- <https://github.com/prusa3d/plugin-marketplace-publish> (the publishing action)
+- <https://github.com/prusa3d/plugin-marketplace-example> (a template repository)
+
+**Author.** Sign in at plugin-marketplace.prusa3d.com with a Prusa Account and use
+*Become an author* (a display name; bio and link optional). The *Profile* page then
+shows an author id, which goes into `manifest.json` as `author`. The examples show a
+UUID-shaped string.
+
+**Plugin id.** Lower-case reverse DNS; "never changes". It must lie in a namespace the
+author has proven:
+
+- a domain: the console shows a TXT record to add at
+  `_prusa-plugin-marketplace.<domain>`, then *Verify*; or
+- `io.github.<account>.*`, proven by the first release published from GitHub Actions
+  in a repository of that account.
+
+Ids containing "prusa" are reserved.
+
+**Signing key.** An RSA key of 2048 bits or more in PEM form. The public key is
+registered in the author console under *Signing keys*; the private key is a GitHub
+secret, by convention `PRUSA_SLICER_PLUGIN_MARKETPLACE_SIGNING_KEY`, "ideally in a
+GitHub environment".
+
+    openssl genpkey -algorithm RSA -out private_key.pem -pkeyopt rsa_keygen_bits:2048
+    openssl rsa -pubout -in private_key.pem -out public_key.pem
+
+**Trusted publisher.** Per plugin, in the author console: the plugin id, the
+repository (`owner/name`), the workflow file's name (`release.yml`) and, optionally, a
+GitHub environment. The action proves the run's identity with an OIDC token; a run
+from another repository, workflow file or environment is refused.
+
+**Workflow.** `on: release: types: [published]`, `permissions: contents: read` and
+`id-token: write`, then `prusa3d/plugin-marketplace-publish@v1` with `path` (the bundle
+folder) and `private-key`. Other inputs: `channel` (empty: beta for a GitHub
+pre-release, else stable), `changelog` (empty: the release's text), `check-version`
+(the tag must end with the manifest's version) and `dry-run` (build and sign, no
+upload). The action writes `manifest.txt` (a SHA-256 per file) and `manifest.sig`
+itself and refuses a folder holding a symbolic link or a private key.
+
+**Bundle.** Only `.lua`, `.json`, `.stl`, `.svg`, `.png`, `.md` and `.txt` files (plus
+`manifest.sig`); 32 MB at most.
+
+**Manifest.** Required: `id`, `name` (160 characters at most), `version` (semantic;
+every release needs a new one), `author`, `license`, `min_slicer_version`,
+`required_apis`. Optional: `max_slicer_version`, `description` (Markdown), `category`,
+`web`, `repo`, `permissions`, `platforms`. Name and description are taken from the
+manifest at the first release; later edits happen in the console.
+
+**Review.** Upload checks (author id, signature, namespace), then an isolated scan
+("allowed files only, no malware, nothing suspicious in the Lua code") and an automatic
+review by an AI model against the Marketplace's policy. The release is then public with
+an "Unverified" badge; a person may later mark a version "Trusted". How long this takes
+is not stated, and the policy's text was not found.
+
+## Where this repository stands
+
+| Asked for | Here | |
+| --- | --- | --- |
+| Allowed file types, no links, under 32 MB | 14 `.lua`, 1 `.json`, 1 `.stl`, 3 `.svg`, 2 `.txt`; no links; 336 KB | ready |
+| Id: lower-case reverse DNS | `build.erik.ultimate-calibration` | ready |
+| Id in a proven namespace | `build.erik.*` needs a TXT record on `erik.build` (the domain resolves; whether it is Erik's is question 1) | **open** |
+| `author` is the author id | `"erik"` | **open**: needs the id from the Profile page |
+| `license` | `OCL v1.1 + SWAtt v1`. The docs give `MIT` and `AGPL-3.0` as examples and state no rule. The derivative is listed with this exact string. The slicer's own `plugin sign` would warn about it (alpha12 source), but the action signs with OpenSSL | likely fine, unproven |
+| `version`, `min_slicer_version`, `required_apis` | `0.13.0`, `3.0.0-beta1`, `project.plugin 1.0.0` | ready |
+| `description` (shown in the catalogue) | "Calibration plugins ported from OrcaSlicer" | worth rewriting, see below |
+| `repo` | absent | to add |
+| Tag ends with the version; a published GitHub release starts the upload | `release.sh` tags `v<version>`, pushes and creates the release | ready |
+| Workflow `.github/workflows/release.yml` | absent | to add |
+| Signing key, secret, trusted publisher | none | Erik, in the browser |
+
+## Order of work
+
+Erik, in a browser (these need his accounts and hold a credential):
+
+1. Become an author; note the author id.
+2. Prove the namespace (question 1).
+3. Make the key pair, register the public key, store the private key as the GitHub
+   secret. The private key should exist nowhere else afterwards.
+4. Add the trusted publisher: the plugin id, `erikbuild/ultimate-calibration-ps`,
+   `release.yml`, and the environment if one is used (question 2).
+
+Claude, in this repository, once the answers are in:
+
+5. `manifest.json`: the author id, the new description, `repo`.
+6. `.github/workflows/release.yml` as Prusa's README shows it, with this bundle's
+   folder as `path`, and a manual `workflow_dispatch` run that sets `dry-run`, so the
+   signing can be rehearsed without an upload.
+7. A test that keeps the bundle publishable: only the allowed file types, no links,
+   every required manifest field present, the id lower-case and equal to the folder.
+8. README: installing from the Marketplace.
+
+Then, each needing Erik's yes: push `main`, run the dry run, and cut the release with
+`release.sh`.
+
+**Proposed description** (Markdown, shown in the catalogue):
+
+> Calibration prints generated inside PrusaSlicer: PA Pattern, Flow Ratio, Retraction,
+> Max Volumetric Speed and a Temp Tower, plus the Voron test cube. Each tool reads the
+> printer, nozzle and filament of the tool it prints with. Ported from OrcaSlicer's
+> calibration tests.
+
+## Questions for Erik
+
+1. **Is `erik.build` yours?** If so the id stays and step 2 is one TXT record. If not,
+   the id has to become `io.github.erikbuild.ultimate-calibration` before the first
+   release, because it can never change afterwards. That renames the folder again.
+2. **A `release` environment with you as required reviewer?** Each publish then waits
+   for your click in GitHub, and the signing key is readable only by that environment.
+   Recommended: yes. It costs one click per release.
+3. **Which version goes up first: 0.13.0 as it stands, or 1.0.0?** The derivative is
+   listed at 1.0.9.
+4. **First upload to the beta channel?** A GitHub pre-release goes to beta, which lets
+   the review run before stable users see it. Recommended: yes, then a normal release.
