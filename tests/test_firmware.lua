@@ -118,13 +118,14 @@ t.test("temperature rounds to whole degrees in each dialect's command", function
     end
 end)
 
--- Cross-checked against PrusaSlicer's GCodeWriter::set_acceleration_internal for the
--- two dialects where M204 S does not do the job.
+-- Cross-checked against PrusaSlicer's GCodeWriter::set_acceleration_internal. M204 P
+-- sets the acceleration of printing moves alone; the older M204 S also changes
+-- travel moves, and is what legacy Marlin and Klipper understand.
 t.test("acceleration follows each dialect", function()
     for _, case in ipairs{
         {"marlin", "M204 S4000"},
-        {"marlin2", "M204 S4000"},
-        {"prusabuddy", "M204 S4000"},
+        {"marlin2", "M204 P4000"},
+        {"prusabuddy", "M204 P4000"},
         {"klipper", "M204 S4000"},
         {"rrf", "M204 P4000"},
         {"repetier", "M201 X4000 Y4000"},

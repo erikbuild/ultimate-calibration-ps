@@ -84,14 +84,16 @@ function M.set_temperature(flavor, celsius)
     return string.format("M104 S%d", degrees)
 end
 
---- Set the acceleration of printing moves.
--- RepRapFirmware reads M204 S only while it emulates Marlin, and Repetier's M204
--- sets PID values, so both get the command PrusaSlicer writes for them.
+--- Set the acceleration of printing moves, in the command PrusaSlicer writes for
+--- each dialect.
+-- M204 P leaves travel moves alone; Marlin 2, Prusa Buddy and RepRapFirmware have it.
+-- RepRapFirmware reads M204 S only while it emulates Marlin. Repetier's M204 sets
+-- PID values, so it gets M201. The rest get M204 S, which also changes travel moves.
 -- @param flavor string a value from M.FLAVORS
 -- @param accel number acceleration [mm/s^2]; emitted as a whole number
 function M.set_acceleration(flavor, accel)
     local value = math.floor(accel + 0.5)
-    if flavor == "rrf" then
+    if flavor == "rrf" or flavor == "marlin2" or flavor == "prusabuddy" then
         return string.format("M204 P%d", value)
     elseif flavor == "repetier" then
         return string.format("M201 X%d Y%d", value, value)

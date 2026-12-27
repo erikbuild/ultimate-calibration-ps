@@ -108,8 +108,15 @@ t.test("every blob carries marker, G90 + M83, and no M204 when accel is 0", func
     end
 end)
 
-t.test("accel > 0 emits M204 in every blob", function()
+t.test("accel > 0 sets the printing acceleration in every blob", function()
     local r = gen.build(settings({accel = 4000}))
+    for _, layer in ipairs(r.layers) do
+        t.eq(layer.gcode:find("M204 P4000", 1, true) ~= nil, true)
+    end
+end)
+
+t.test("a legacy Marlin pattern sets acceleration with M204 S", function()
+    local r = gen.build(settings({accel = 4000, flavor = "marlin"}))
     for _, layer in ipairs(r.layers) do
         t.eq(layer.gcode:find("M204 S4000", 1, true) ~= nil, true)
     end

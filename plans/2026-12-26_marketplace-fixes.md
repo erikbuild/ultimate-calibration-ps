@@ -54,13 +54,13 @@ RepRapFirmware reads `S` only while emulating Marlin, and Repetier's
 
 **Fix:** `firmware.set_acceleration(flavor, accel)`, following the slicer's
 own `GCodeWriter::set_acceleration_internal`: `M204 P<n>` for
-RepRapFirmware, `M201 X<n> Y<n>` for Repetier. Every other dialect keeps
-`M204 S<n>`, which is what this pattern has been printed with.
-`pa_pattern_gen.lua` calls it.
+RepRapFirmware, Marlin 2 and Prusa Buddy, `M201 X<n> Y<n>` for Repetier,
+`M204 S<n>` for the rest. `pa_pattern_gen.lua` calls it.
 
-The slicer itself writes `M204 P` for Marlin 2 and Prusa Buddy too. Moving
-those is a change to what Erik's printers receive and is left for him to
-decide.
+Marlin 2 and Prusa Buddy were first left on `M204 S`, which is what the
+pattern had been printed with. Erik decided on 2026-12-26 to move them to
+`M204 P` as the slicer writes it: `S` also changes travel acceleration.
+Not yet printed with `P`.
 
 **Test:** `tests/test_firmware.lua`: the command per dialect.
 `tests/test_pa_pattern_gen.lua`: an `rrf` pattern carries `M204 P4000` and
