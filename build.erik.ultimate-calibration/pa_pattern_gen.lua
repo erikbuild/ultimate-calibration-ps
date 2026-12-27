@@ -1,6 +1,10 @@
 -- ABOUTME: Builds the Ellis pressure-advance pattern as per-layer G-code blobs keyed
 -- ABOUTME: to the handle object's layer heights. Pure: plain settings in, blobs out.
 
+-- The slicer's startup scan runs every .lua file of the bundle in a state without
+-- `require`. This module is no plugin, so the scan needs nothing from it.
+if not require then return end
+
 local draw = require("draw")
 local firmware = require("firmware")
 

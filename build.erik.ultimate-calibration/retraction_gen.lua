@@ -1,6 +1,10 @@
 -- ABOUTME: Builds Orca's retraction tower as per-layer G-code blobs: two
 -- ABOUTME: hollow posts whose inter-post travel retracts by height band. Pure.
 
+-- The slicer's startup scan runs every .lua file of the bundle in a state without
+-- `require`. This module is no plugin, so the scan needs nothing from it.
+if not require then return end
+
 local draw = require("draw")
 
 local M = {}

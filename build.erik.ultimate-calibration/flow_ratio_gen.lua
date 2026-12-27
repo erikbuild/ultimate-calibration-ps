@@ -1,6 +1,10 @@
 -- ABOUTME: Builds the flow-ratio calibration plate as per-layer G-code blobs: a
 -- ABOUTME: grid of labeled pads, each extruded at its own flow multiplier. Pure.
 
+-- The slicer's startup scan runs every .lua file of the bundle in a state without
+-- `require`. This module is no plugin, so the scan needs nothing from it.
+if not require then return end
+
 local draw = require("draw")
 
 local M = {}

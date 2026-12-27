@@ -1,6 +1,10 @@
 -- ABOUTME: Plans Orca's max-volumetric-flow tower: bead geometry, one wall speed per
 -- ABOUTME: layer so flow climbs start + z * step, validation, and badge text. Pure.
 
+-- The slicer's startup scan runs every .lua file of the bundle in a state without
+-- `require`. This module is no plugin, so the scan needs nothing from it.
+if not require then return end
+
 local draw = require("draw")
 
 local M = {}
