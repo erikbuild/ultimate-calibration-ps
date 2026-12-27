@@ -113,14 +113,18 @@ end
 --- Set the pressure advance / linear advance factor.
 -- Returns nil where the dialect has no equivalent, so a caller can skip the
 -- calibration rather than emit a command the controller will ignore or misread.
+-- RepRapFirmware keeps the factor per extruder drive and has to be told which; the
+-- drive is taken as the tool's own, tool n feeding from drive n - 1. The other
+-- dialects act on the extruder in use, or on all of them.
 -- @param flavor string a value from M.FLAVORS
 -- @param k number the advance factor
-function M.set_pressure_advance(flavor, k)
+-- @param tool number|nil the tool that prints, counted from 1; 1 when left out
+function M.set_pressure_advance(flavor, k, tool)
     local value = string.format("%g", k)
     if flavor == "klipper" then
         return "SET_PRESSURE_ADVANCE ADVANCE=" .. value
     elseif flavor == "rrf" then
-        return "M572 D0 S" .. value
+        return string.format("M572 D%d S%s", (tool or 1) - 1, value)
     elseif flavor == "repetier" then
         return string.format("M233 X%s Y%s", value, value)
     elseif flavor == "prusabuddy" then

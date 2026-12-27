@@ -100,6 +100,11 @@ OrcaSlicer's guide: [Pressure Advance calibration](https://github.com/OrcaSlicer
 - PA Start/End/Step are text fields on purpose — the dialog rounds a numeric
   float field's fractional default to a whole number (as of 3.0.0-beta1).
 - Bed Width/Depth anchor the pattern's placement; see **Bed size** above.
+- On RepRapFirmware the factor is set on one extruder drive (`M572 D<n>`).
+  The plugin takes the drive of the tool it prints with, tool 1 on drive 0,
+  tool 2 on drive 1 and so on; a machine that maps tools to drives otherwise
+  needs the result entered for its own drive. Not tried on a RepRapFirmware
+  printer.
 - The printer profile must use relative extruder distances (Prusa profiles
   do). Failures are shown as an embossed text object on the plate.
 - The extra number after the PA scale is the volumetric flow rate

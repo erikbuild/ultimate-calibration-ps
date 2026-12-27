@@ -122,6 +122,21 @@ t.test("a legacy Marlin pattern sets acceleration with M204 S", function()
     end
 end)
 
+t.test("an rrf pattern steps pressure advance on the drive of the tool it prints with", function()
+    local r = gen.build(settings({flavor = "rrf", tool = 3}))
+    for i, layer in ipairs(r.layers) do
+        t.eq(layer.gcode:find("M572 D2 S", 1, true) ~= nil, true, "M572 D2 " .. i)
+        t.eq(layer.gcode:find("M572 D0", 1, true), nil, "no M572 D0 " .. i)
+    end
+end)
+
+t.test("an rrf pattern with no tool given steps drive 0", function()
+    local r = gen.build(settings({flavor = "rrf"}))
+    for i, layer in ipairs(r.layers) do
+        t.eq(layer.gcode:find("M572 D0 S", 1, true) ~= nil, true, "M572 D0 " .. i)
+    end
+end)
+
 t.test("an rrf pattern sets acceleration with M204 P", function()
     local r = gen.build(settings({accel = 4000, flavor = "rrf"}))
     for i, layer in ipairs(r.layers) do

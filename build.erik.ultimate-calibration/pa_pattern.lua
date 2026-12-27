@@ -68,6 +68,7 @@ function execute(opts)
     S.accel = opts.accel
     S.bed_w, S.bed_d = bed_w, bed_d
     S.flavor = flavor
+    S.tool = tool
     S.layer_height = util.guarded(0.2, function()
         return bed:print_presets():value("layer_height")
     end)

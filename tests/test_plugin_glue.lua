@@ -330,4 +330,12 @@ t.test("Max Volumetric Speed writes a one-tool XL's tool print preset too", func
     t.eq(boxes_written(rec, "first_layer_height"), "print,tool1")
 end)
 
+t.test("PA Pattern steps RepRapFirmware's pressure advance on its tool's drive", function()
+    local rec = fake.run(fake.indx(), "pa_pattern", {extruder = 3, firmware = "rrf"})
+    t.eq(fake.error_shown(rec), nil)
+    local gcode = inserted(rec)
+    t.eq(gcode:find("M572 D2 S", 1, true) ~= nil, true, "M572 D2")
+    t.eq(gcode:find("M572 D0", 1, true), nil, "M572 D0")
+end)
+
 t.run()

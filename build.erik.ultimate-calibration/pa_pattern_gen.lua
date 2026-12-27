@@ -87,7 +87,7 @@ end
 
 local function draw_chevrons(w, L, S, z, epm, speed, geo)
     for j = 0, L.num_patterns - 1 do
-        draw.emit(w, firmware.set_pressure_advance(S.flavor, S.pa_start + j * S.pa_step))
+        draw.emit(w, firmware.set_pressure_advance(S.flavor, S.pa_start + j * S.pa_step, S.tool))
         local base_x = L.pat_min_x + j * L.pitch + geo.x_off
         for k = 0, M.WALLS - 1 do
             local x0 = base_x + k * L.wall_shift
@@ -140,7 +140,7 @@ function M.build(S)
             draw.emit(w, firmware.set_acceleration(S.flavor, S.accel))
         end
         if i == 1 then
-            draw.emit(w, firmware.set_pressure_advance(S.flavor, S.pa_start))
+            draw.emit(w, firmware.set_pressure_advance(S.flavor, S.pa_start, S.tool))
             local box = {perimeters = M.WALLS, line_width = L.lw_first,
                          layer_height = L.h, epm = epm_first,
                          speed = M.FIRST_LAYER_SPEED, layer_z = z, fill = false}
@@ -167,7 +167,7 @@ function M.build(S)
             draw_labels(w, L, S, z, epm_glyph, speed)
         end
         if i == M.LAYERS then
-            draw.emit(w, firmware.set_pressure_advance(S.flavor, 0))
+            draw.emit(w, firmware.set_pressure_advance(S.flavor, 0, S.tool))
         end
         -- the slicer resumes believing the nozzle never left the handle's
         -- seam: hand it back there, in the retraction state it handed over

@@ -267,6 +267,21 @@ t.test("prusabuddy emits M572", function()
     t.eq(firmware.set_pressure_advance("prusabuddy", 0), "M572 S0")
 end)
 
+-- RepRapFirmware keeps pressure advance per extruder drive, and tool n feeds from
+-- drive n - 1 in the usual set-up.
+t.test("rrf sets pressure advance on the drive of the tool in use", function()
+    t.eq(firmware.set_pressure_advance("rrf", 0.045, 3), "M572 D2 S0.045")
+    t.eq(firmware.set_pressure_advance("rrf", 0.045, 1), "M572 D0 S0.045")
+    t.eq(firmware.set_pressure_advance("rrf", 0.045), "M572 D0 S0.045")
+end)
+
+t.test("the other dialects set pressure advance the same way whatever the tool", function()
+    for _, flavor in ipairs{"marlin", "marlin2", "prusabuddy", "klipper", "repetier"} do
+        t.eq(firmware.set_pressure_advance(flavor, 0.045, 3),
+             firmware.set_pressure_advance(flavor, 0.045), flavor)
+    end
+end)
+
 t.test("marlin2 still emits M900", function()
     t.eq(firmware.set_pressure_advance("marlin2", 0.045), "M900 K0.045")
 end)
