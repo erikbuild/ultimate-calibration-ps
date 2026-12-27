@@ -1,6 +1,8 @@
 # Bed size from the printer, settings from the tool that prints
 
-Status: design, waiting for Erik's approval. Nothing here is implemented.
+Status: approved by Erik on 2026-12-26 with yes to the three questions at the
+end (the third with a "? i think?"; it is done on its own commit, `1372c4e`,
+so it can be taken back alone). Branch: `bed-size-and-tool`.
 
 ## Goal
 
@@ -74,31 +76,55 @@ Bed sizes in Prusa's preset bundle 1.0.31, all with the origin at a corner:
   tool's print preset when the printer has several tools, from the print
   preset otherwise.
 
-### To settle while building
+### Which preset a slice follows (settled 2026-12-26)
 
-- Which value an INDX slice really uses where the print preset and the
-  tool's print preset differ. Slice an INDX project whose two presets
-  differ in retract length and read the G-code; the read rule above
-  follows what that shows.
-- The exact `printer_model` strings for CORE One L, Oak, MINI, MK3.5 and
-  XL. Only `COREONE` and `COREONE_INDX8T` have been seen here; the rest
-  are read from the preset bundle and listed in the test.
+Sliced headless on beta1, reading the speed of the slicer's own retraction
+moves:
+
+| Project | Print preset | Tool's print preset | G-code |
+|---|---|---|---|
+| INDX, tower on tool 3 | retract 35, deretract 25 mm/s | 40, 30 mm/s | 40, 30 |
+| single-tool CORE One | 45, 25 mm/s | none stored in the project | 45, 25 |
+
+So the tool's print preset wins on a printer with several tools, and the
+print preset is what a single-tool printer prints with. In an INDX project
+141 print settings exist per tool, among them the retraction values,
+`perimeter_speed`, `travel_speed`, `retract_layer_change` and
+`first_layer_height`; `layer_height`, `brim_type` and `skirts` exist per
+print only.
+
+That makes one write per-tool as well: the three plugins set
+`first_layer_height` to match their G-code's layer grid, and on a
+multi-tool printer the tool's own value would override it.
+`plugin_util.set_first_layer_height(bed, tool, tool_count, height)` writes
+the print preset and, with several tools, the tool's print preset, as Max
+Volumetric Speed already does.
+
+### Printer models
+
+Prusa's bundle names the families COREONE, COREONE_INDX, COREONEL,
+COREONEL_INDX, COREONEOAK, MINI, MK2S, MK2.5, MK3, MK3.5, MK3.9, MK4, XL,
+XLP. A project's `printer_model` can carry a suffix (`COREONE_INDX8T`,
+`MK4S`, `XLIS`), so the table matches on how the name starts, most specific
+family first.
 
 ## Tests
 
-- `tests/test_plugin_util.lua`: `bed_size` for every model in the table and
-  for an unknown one; `resolve_tool` and `motion_settings` against a small
-  stand-in bed (the slicer's API is the boundary, the helpers are what is
-  tested).
-- Generator tests: a 248 x 205 bed keeps the designed clearance between the
-  Flow Ratio handle and the nearest pad.
+- `tests/test_plugin_util.lua`: `bed_size` for every family and an unknown
+  model; `resolve_bed_size`, `resolve_tool`, `motion_settings` and
+  `set_first_layer_height` against a stand-in bed.
+- `tests/fake_slicer.lua` and `tests/test_plugin_glue.lua`, new: run each
+  plugin's `execute` against a stand-in for the slicer's API (the boundary;
+  the plugin code is what runs) and check what it adds to the project: the
+  plate's centre on a 248 x 205 bed, a typed size winning, `SET BED SIZE`
+  on an unknown printer, tool 3's values and the handle's extruder, the
+  single-tool rule, `BAD EXTRUDER`. No automated test ran `execute` before.
 - End-to-end, new: fixtures for PA Pattern, Flow Ratio and Retraction made
   on 3.0.0-beta1 (single-tool CORE One, and INDX on tool 3), stripped of
   the physical printer, with tests that slice them and check the layer
-  markers, the tool the plate prints with, and the plate's position on
-  the bed. These three have no end-to-end test today.
-- GUI checklists in `tests/e2e/` for both printers: defaults, a typed bed
-  size, tool 3, an unknown tool, 0 on a printer the table does not know.
+  markers, the tool the plate prints with, and that the plate is centred
+  where the handle is. These three have no end-to-end test today.
+- GUI checklists in `tests/e2e/` for both printers.
 
 ## Order of work
 
@@ -110,11 +136,9 @@ Bed sizes in Prusa's preset bundle 1.0.31, all with the origin at a corner:
 4. Fixtures and end-to-end tests; GUI checklists on both printers.
 5. README: the dialogs' new fields. Bundle 0.13.0.
 
-## Questions for Erik
+## Questions, answered by Erik on 2026-12-26
 
-1. Bed fields default to 0 (from the printer), with a typed size winning?
-2. 0 on a printer the table does not know: stop with a visible error,
-   rather than assume 250 x 220?
-3. Separate from this plan: PA Pattern still sends `M204 S` to Marlin 2
-   and Prusa Buddy, where the slicer itself writes `M204 P`. `S` also
-   changes travel acceleration. Move those two to `M204 P`?
+1. Bed fields default to 0 (from the printer), with a typed size winning: yes.
+2. 0 on a printer the table does not know stops with a visible error: yes.
+3. Marlin 2 and Prusa Buddy move to `M204 P`: "yes? i think?" Done in
+   `plans/2026-12-26_marketplace-fixes.md`, section 4.
