@@ -56,3 +56,36 @@ directory (`--datadir <copy> --no-single-instance`).
 - [Y] Sliced headless, its G-code carries 10 `; FLOW_RATIO layer <i>` markers.
 
 Not checked in this run: the preview, the pads' flow values, the print.
+
+## 3.0.0-beta1, bundle 0.13.0: bed from the printer, Tool/Extruder
+
+Run 2026-12-26 (Claude, driving the GUI in the background with cua-driver),
+vendor bundle 1.0.31. The slicer ran on a copy of the data directory
+(`--datadir <copy> --no-single-instance`) with this repo's bundle copied
+into the copy's `lua` folder.
+
+Fixtures, both made with **Plugins ▸ Ultimate Calibration ▸ run Flow Ratio** on a
+new project and the dialog's defaults (bed fields 0), saved with
+**File ▸ Save as...**, then stripped with
+`python3 tests/strip_physical_printer.py tests/fixtures/flow_ratio/*.3mf`:
+
+- `tests/fixtures/flow_ratio/coreone.3mf`: single-tool CORE One 0.4, Prusament ASA.
+- `tests/fixtures/flow_ratio/indx_t3.3mf`: CORE One INDX 8T 0.4 HF, with 3 typed
+  into Tool/Extruder.
+
+- [Y] The dialog shows Tool/Extruder 1 and both bed fields at 0, labelled
+      `(0 = from the printer)`.
+- [Y] CORE One prints `Flow Ratio: coarse/archimedean, flow 0.950..1.050 (baseline 1.000), speed 150 mm/s, extruder 1`.
+- [Y] INDX prints `Flow Ratio: coarse/archimedean, flow 0.950..1.050 (baseline 1.000), speed 250 mm/s, extruder 3`: the speed is the tool's print preset's 250,
+      where the print preset says 170.
+- [Y] INDX, Tool/Extruder 9: `Flow Ratio: FLOW: BAD EXTRUDER`, nothing added but
+      the message.
+- [Y] `tests/test_drawn_plates_e2e.py` slices both: 10 `; FLOW_RATIO layer <i>`
+      markers at 0.2 mm steps; the plate parks at, and the handle is centred
+      on, 125, 110 (CORE One) and 124, 102.5 (INDX); the INDX G-code selects
+      only T2; the plate retracts at the slicer's own retract speed (45 and
+      40 mm/s).
+
+Not checked in this run: the preview, a typed bed size and a printer the
+bundle does not list (both covered by `tests/test_plugin_glue.lua` only),
+the print.

@@ -69,6 +69,16 @@ A plugin's dialog remembers the values you last ran it with until you run
 another plugin or restart PrusaSlicer. To get the defaults back, use
 **Menu ▸ Plugins ▸ Rescan plugins**.
 
+**Bed size.** PA Pattern, Flow Ratio, Retraction and Max Volumetric Speed
+need the size of the bed, which PrusaSlicer does not let a plugin read. Left
+at 0, their bed fields take it from the printer the project uses, for Prusa's
+printers: CORE One and CORE One L, their INDX versions, MK2 to MK4, MINI and
+XL. For any other printer type the bed's size in; a typed size always wins.
+
+**Tool/Extruder** is numbered from 1, as in PrusaSlicer's tool list. A tool
+prints with the one you give it and reads that tool's nozzle, filament and
+print settings.
+
 **Requires PrusaSlicer 3.0.0-beta1 or newer.**
 
 ## PA Pattern notes
@@ -82,8 +92,7 @@ OrcaSlicer's guide: [Pressure Advance calibration](https://github.com/OrcaSlicer
   this plugin (developed on direct-drive printers).
 - PA Start/End/Step are text fields on purpose — the dialog rounds a numeric
   float field's fractional default to a whole number (as of 3.0.0-beta1).
-- Bed Width/Depth default to the CORE One (250×220); set them for your
-  printer, they anchor the pattern's placement.
+- Bed Width/Depth anchor the pattern's placement; see **Bed size** above.
 - The printer profile must use relative extruder distances (Prusa profiles
   do). Failures are shown as an embossed text object on the plate.
 - The extra number after the PA scale is the volumetric flow rate
@@ -104,7 +113,7 @@ OrcaSlicer's guide: [Flow Ratio calibration](https://github.com/OrcaSlicer/OrcaS
   multiplier is far off: run wide first, enter the winner, then run coarse
   or fine. Labels are absolute values, so the winning coupon reads as the
   exact number to type into the filament profile.
-- The plate is built around the multiplier the first filament slot has
+- The plate is built around the multiplier the chosen tool's filament has
   **when the plugin runs**, and the coupons do not change if you edit the
   multiplier afterwards. To move the range, set the multiplier first, then
   run the plugin again.
@@ -115,8 +124,7 @@ OrcaSlicer's guide: [Flow Ratio calibration](https://github.com/OrcaSlicer/OrcaS
   smoothest. **monotonic** gives a plain 45° top instead.
 - Coupons are Orca's standard size (30×20 mm plus label tab); a coarse
   plate is ~13 g and ~35 minutes at 0.4 mm.
-- Bed Width/Depth default to the CORE One (250×220); set them for your
-  printer.
+- Bed Width/Depth: see **Bed size** above.
 - The printer profile must use relative extruder distances (Prusa profiles
   do). Failures are shown as an embossed text object on the plate.
 
@@ -165,8 +173,8 @@ OrcaSlicer's guide: [Max Volumetric Speed calibration](https://github.com/OrcaSl
 - The tower must be the only object on the bed: other objects would pick up
   the zeroed limits, and on multi-tool printers another tool's first layer
   shifts the speed bands. Run it on an empty plate.
-- The comb is 180 mm wide; the bed must be at least 200 mm wide. Set Bed
-  Width for your printer (it defaults to the CORE One's 250).
+- The comb is 180 mm wide; the bed must be at least 200 mm wide (see
+  **Bed size** above).
 - The tower is at most 300 layers: (End − Start) / Step can be up to 96 mm
   on a 0.4 nozzle, so End can go up to 53 with the default Start and Step.
   Longer ranges are refused with `BAD RANGE`. Check *Actual volumetric flow*

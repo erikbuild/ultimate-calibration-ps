@@ -2,7 +2,8 @@
 
 Status: approved by Erik on 2026-12-26 with yes to the three questions at the
 end (the third with a "? i think?"; it is done on its own commit, `1372c4e`,
-so it can be taken back alone). Branch: `bed-size-and-tool`.
+so it can be taken back alone). Branch: `bed-size-and-tool`. Built on
+2026-12-26; the GUI runs are recorded in `tests/e2e/`.
 
 ## Goal
 

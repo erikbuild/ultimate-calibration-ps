@@ -60,3 +60,34 @@ Run against PrusaSlicer 3.0.0-alpha11, launched from a terminal with
 - [ ] No strands between the cube and the pattern; labels crisp, no fuzz in
       the tab; the frame's bottom-left corner starts at full width.
 - [ ] Pick the crispest chevron corner; its label is the PA value.
+
+## 3.0.0-beta1, bundle 0.13.0: bed from the printer, Tool/Extruder
+
+Run 2026-12-26 (Claude, driving the GUI in the background with cua-driver),
+vendor bundle 1.0.31. The slicer ran on a copy of the data directory
+(`--datadir <copy> --no-single-instance`) with this repo's bundle copied
+into the copy's `lua` folder.
+
+Fixtures, both made with **Plugins ▸ Ultimate Calibration ▸ run PA Pattern** on a
+new project and the dialog's defaults (bed fields 0), saved with
+**File ▸ Save as...**, then stripped with
+`python3 tests/strip_physical_printer.py tests/fixtures/pa_pattern/*.3mf`:
+
+- `tests/fixtures/pa_pattern/coreone.3mf`: single-tool CORE One 0.4, Prusament ASA.
+- `tests/fixtures/pa_pattern/indx_t3.3mf`: CORE One INDX 8T 0.4 HF, with 3 typed
+  into Tool/Extruder.
+
+- [Y] The dialog shows Tool/Extruder 1 and both bed fields at 0, labelled
+      `(0 = from the printer)`.
+- [Y] CORE One prints `PA Pattern: prusabuddy, PA 0..0.08 step 0.005, speed 150 mm/s, extruder 1`.
+- [Y] INDX prints `PA Pattern: prusabuddy, PA 0..0.08 step 0.005, speed 250 mm/s, extruder 3`: the speed is the tool's print preset's 250,
+      where the print preset says 170.
+- [Y] `tests/test_drawn_plates_e2e.py` slices both: 4 `; PA_PATTERN layer <i>`
+      markers at 0.2 mm steps; the plate parks at, and the handle is centred
+      on, 125, 110 (CORE One) and 124, 102.5 (INDX); the INDX G-code selects
+      only T2; the plate retracts at the slicer's own retract speed (45 and
+      40 mm/s).
+
+Not checked in this run: the preview, a typed bed size and a printer the
+bundle does not list (both covered by `tests/test_plugin_glue.lua` only),
+the print.
