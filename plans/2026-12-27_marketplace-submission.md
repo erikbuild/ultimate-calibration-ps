@@ -246,5 +246,6 @@ links, QR codes or advertising.
 preview per tool (PA Pattern, Flow Ratio, Retraction, Max Volumetric Speed, Temp
 Tower, Voron Cube) and the Flow Ratio dialog. The previews were made on beta1 in a
 scratch instance on an XL+ with five tools, each tool run with its defaults, sliced,
-shown by feature type (the Temp Tower by temperature) and cut to the 3D view, so no
-printer name or account shows. 1240 x 930, JPEG.
+shown by feature type (the Temp Tower by temperature, Max Volumetric Speed by speed)
+and cut to the 3D view, so no printer name or account shows. Flow Ratio is a close-up
+of four coupons, so the Archimedean chords of the top layer show. 1240 x 930, JPEG.
