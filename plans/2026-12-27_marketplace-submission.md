@@ -212,7 +212,7 @@ Erik asked whether the plugin can have an icon.
   catalogue card shows a centred 8:5 cut of it, 640 x 400.
 
 Made, outside the bundle: `images/icon.svg` and `.png` (1024 square) and
-`images/marketplace-listing.svg` and `.png` (1280 x 800, so the card cuts nothing off).
+`images/marketplace/1-listing.svg` and `.png` (1280 x 800, so the card cuts nothing off).
 The mark is a pressure advance sweep in the colours of the slicer's preview legend:
 five chevrons whose corners go from bulging through crisp to gapped, the crisp one
 marked on the scale below. The lettering is DIN Alternate, a macOS system face; the
@@ -234,3 +234,17 @@ Left: the listing image (Erik, in the author console), the README's "install fro
 Marketplace" part, an install from the Marketplace inside the slicer as a check, and
 the stable release: bump the manifest to `2.0.0`, add `release-notes/v2.0.0.md`, run
 `./release.sh`.
+
+## Listing screenshots, 2026-12-27
+
+The author console's plugin page has an *Images* part, which settles how a listing
+gets its pictures: PNG, JPEG or WebP, up to 5 MB each and 8 in all, re-encoded and
+checked before they appear; the first shown image is the thumbnail; no text with
+links, QR codes or advertising.
+
+`images/marketplace/` holds the eight in upload order: the listing image, one sliced
+preview per tool (PA Pattern, Flow Ratio, Retraction, Max Volumetric Speed, Temp
+Tower, Voron Cube) and the Flow Ratio dialog. The previews were made on beta1 in a
+scratch instance on an XL+ with five tools, each tool run with its defaults, sliced,
+shown by feature type (the Temp Tower by temperature) and cut to the 3D view, so no
+printer name or account shows. 1240 x 930, JPEG.
