@@ -249,3 +249,20 @@ scratch instance on an XL+ with five tools, each tool run with its defaults, sli
 shown by feature type (the Temp Tower by temperature, Max Volumetric Speed by speed)
 and cut to the 3D view, so no printer name or account shows. Flow Ratio is a close-up
 of four coupons, so the Archimedean chords of the top layer show. 1240 x 930, JPEG.
+
+## Listing description, 2026-12-27
+
+Erik asked for quick notes in the description, as the derivative's listing has, and
+for the handle and the need to press Slice to be explained. The manifest's
+`description` now opens with the same summary paragraph (the catalogue shows its
+start) and adds three short parts: how to use (empty plate, Run, Slice, Preview, and
+why only a handle shows until slicing), the tools in a line each, and what to know
+before printing (bed fields, tool numbering, what Max Volumetric Speed changes, the
+empty plate, the text object on failure), with a link to the README.
+
+`tests/test_marketplace_ready.py` keeps the words about Slice and the handle in it.
+Checked on beta1 in a scratch instance: the bundle loads with this manifest.
+
+The Marketplace takes name and description from the manifest only at a plugin's
+first release, so the live listing changes when Erik pastes the text into the
+console's description field.

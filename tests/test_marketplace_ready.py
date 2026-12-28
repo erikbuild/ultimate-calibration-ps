@@ -65,6 +65,12 @@ class ManifestTest(unittest.TestCase):
     def test_the_manifest_points_at_this_repository(self):
         self.assertEqual(manifest().get("repo"), "https://github.com/erikbuild/ultimate-calibration-ps")
 
+    def test_the_description_says_to_slice_and_explains_the_handle(self):
+        # After Run, a drawn tool shows only its handle; the pattern appears on slicing.
+        description = manifest()["description"]
+        self.assertIn("**Slice**", description)
+        self.assertIn("handle", description)
+
     def test_the_description_names_every_tool_in_the_menu(self):
         description = manifest()["description"]
         tools = []
