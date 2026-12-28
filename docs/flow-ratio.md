@@ -17,6 +17,8 @@ The output is plain `G1` moves, so it works on every firmware.
 
 ## Fields
 
+![The Flow Ratio dialog with its defaults](../images/marketplace/8-flow-ratio-dialog.jpg)
+
 | Field | Default | Meaning |
 | --- | --- | --- |
 | Mode (wide\|coarse\|fine) | coarse | How far the coupons spread around the current multiplier; see below. |
@@ -56,6 +58,8 @@ number to enter under *Filament → Extrusion & Calibration → Extrusion multip
 With the default **archimedean** top the corner chords collide with the center spiral
 and raise a lip you can feel (Orca's trick): run a fingernail across each coupon.
 **monotonic** gives a plain 45° top instead.
+
+![Four coupons close up, each with its label and the archimedean spiral of its top layer](../images/marketplace/3-flow-ratio.jpg)
 
 ## What it changes
 

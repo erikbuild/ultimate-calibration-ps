@@ -38,6 +38,8 @@ every firmware.
    is G-code and is not shown yet.
 3. Press **Slice** and look at the tower in the **Preview**.
 
+![The tower after slicing: two posts on their base, and the handle cylinder beside them](../images/marketplace/4-retraction.jpg)
+
 Leave the handle where it is. PrusaSlicer needs a real object on every layer to carry
 the tower's G-code, and the handle prints along with it.
 

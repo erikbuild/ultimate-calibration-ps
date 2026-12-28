@@ -15,6 +15,8 @@ layer, so the flow climbs steadily with height. It follows OrcaSlicer's recipe: 
 layer. Flow at height `z` is `start + z × step`, and the tower stops at the end flow:
 the default 5 to 20 run is 94 layers, 30 mm tall.
 
+![The comb in the Preview's Speed colors: slowest at the bottom, fastest at the top](../images/marketplace/5-max-volumetric-speed.jpg)
+
 Unlike the Flow Tower that ships with PrusaSlicer 3, it removes the cooling slowdown
 that caps that tower's top bands.
 

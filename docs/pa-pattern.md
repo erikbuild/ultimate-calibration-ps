@@ -4,7 +4,7 @@
 
 Finds a filament's pressure advance value from one small print.
 
-![PA Pattern sliced in PrusaSlicer 3, shown by feature type](../images/marketplace/2-pa-pattern.jpg)
+![PA Pattern printed on a Prusa CORE One](../images/pa-pattern_demo.jpg)
 
 ## What it prints
 
@@ -43,6 +43,8 @@ fractional default to a whole number (as of 3.0.0-beta1).
 2. Run the tool. Only a small cube appears: the handle. The pattern is G-code and is
    not shown yet.
 3. Press **Slice** and look at the pattern in the **Preview**.
+
+![PA Pattern after slicing, in the Preview's feature type colors, with the handle at its left](../images/marketplace/2-pa-pattern.jpg)
 
 Leave the handle where it is. PrusaSlicer needs a real object on every layer to carry
 the pattern's G-code, and the handle prints along with it.
