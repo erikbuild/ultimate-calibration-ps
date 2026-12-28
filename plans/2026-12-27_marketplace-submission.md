@@ -196,3 +196,24 @@ the version's changelog.
   bump without notes shows in the suite and not only at release time.
 - The fixed line about unzipping the bundle leaves the release text; the README keeps
   the install steps.
+
+## Icon and listing image, 2026-12-27
+
+Erik asked whether the plugin can have an icon.
+
+- **In the slicer: no.** The manifest fields the slicer reads are `id`, `name`,
+  `version`, `author`, `license`, `description`, `category`, `min_slicer_version`,
+  `max_slicer_version`, `repo` and `web` (alpha12 source, `PluginBundle.cpp`); the
+  beta1 binary holds no icon string for plugins, and the Plugins menu is text.
+- **In the Marketplace: one image per listing, undocumented.** Prusa's docs name no
+  icon field and no icon file. Another listing (QR Code Generator) shows an image
+  that the Marketplace serves from its own storage and that is in neither that
+  plugin's bundle nor its manifest, so it was uploaded in the author console. The
+  catalogue card shows a centred 8:5 cut of it, 640 x 400.
+
+Made, outside the bundle: `images/icon.svg` and `.png` (1024 square) and
+`images/marketplace-listing.svg` and `.png` (1280 x 800, so the card cuts nothing off).
+The mark is a pressure advance sweep in the colours of the slicer's preview legend:
+five chevrons whose corners go from bulging through crisp to gapped, the crisp one
+marked on the scale below. The lettering is DIN Alternate, a macOS system face; the
+PNGs are rendered from the SVGs with `sips -s format png`.
