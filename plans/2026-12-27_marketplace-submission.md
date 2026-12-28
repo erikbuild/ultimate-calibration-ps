@@ -179,3 +179,20 @@ check, whether `2.0.0-beta.1` and the licence string are accepted, and the revie
 Left: the trusted publisher in the Marketplace console (Erik), then `./release.sh` on
 his yes. The GitHub release's text is what the Marketplace shows as the changelog,
 because the workflow passes no `changelog`.
+
+## Release notes per version, 2026-12-27
+
+Approved by Erik ("yes"): `release.sh` takes the release's text from a notes file per
+version instead of a fixed install line, because the Marketplace shows that text as
+the version's changelog.
+
+- The notes of a version live in `release-notes/<tag>.md`, for example
+  `release-notes/v2.0.0-beta.1.md`, outside the bundle folder.
+- `release.sh` passes that file to `gh release create --notes-file`. Without a notes
+  file for the manifest's version it stops before tagging, naming the missing file.
+- `tests/test_release_script.py`: the release gets the text of that version's file;
+  without the file nothing is tagged or released.
+- `tests/test_marketplace_ready.py`: the manifest's version has notes, so a version
+  bump without notes shows in the suite and not only at release time.
+- The fixed line about unzipping the bundle leaves the release text; the README keeps
+  the install steps.

@@ -77,6 +77,13 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual([tool for tool in sorted(tools) if tool not in description], [])
 
 
+class ReleaseNotesTest(unittest.TestCase):
+    # The workflow passes no changelog, so the Marketplace shows the release's text.
+    def test_the_version_to_publish_has_release_notes(self):
+        notes = os.path.join(ROOT, "release-notes", "v%s.md" % manifest()["version"])
+        self.assertTrue(os.path.isfile(notes) and os.path.getsize(notes) > 0, "no notes in " + notes)
+
+
 class ReleaseWorkflowTest(unittest.TestCase):
     def workflow(self):
         self.assertTrue(os.path.exists(WORKFLOW), "no .github/workflows/release.yml")
