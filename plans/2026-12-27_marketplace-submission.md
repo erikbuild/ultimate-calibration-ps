@@ -145,8 +145,7 @@ version such as `2.0.0-beta.1` is accepted (they say "semantic version"); a refu
 reported at upload and publishes nothing.
 
 **The manual dry run** (`workflow_dispatch`, always with `dry-run`) is this plan's own
-addition: Prusa's README shows only the release trigger, so whether the action runs on
-a manual trigger is not known until it is tried.
+addition: Prusa's README shows only the release trigger. It works; see "Dry run" below.
 
 **Left for later.** The README's "install from the Marketplace" part waits until the
 listing exists.
@@ -161,6 +160,22 @@ by this id (alpha12 source, `PluginRegistry::install`).
 Erik also reported the namespace done: the TXT record at
 `_prusa-plugin-marketplace.erik.build` is published.
 
-Still Erik's, in a browser: the key pair and its public half, the `release`
-environment with the secret, and the trusted publisher. Then, each on his yes: push
-`main`, the dry run, `./release.sh`.
+## Dry run, 2026-12-27
+
+With Erik's yes: `main` pushed, and the GitHub environment `release` created with him
+as the only required reviewer. Self-review is allowed, because he both cuts and
+approves a release; there is no branch rule, because a release run's ref is the tag.
+Erik made the key pair, registered its public half and stored the private key as the
+environment's secret.
+
+The manual run of `release.yml` on `main` waited for his approval, then passed. The
+action's log: `Plugin build.erik.ultimate-calibration 2.0.0-beta.1`, the 21 bundle
+files, `Signed with key 45e4666b...`, a zip of 89 KB, `Dry run: not uploading.` The
+version check (`check-version: true`) did not object to a run without a tag.
+
+Not shown by a dry run: the upload itself, so the trusted publisher, the namespace
+check, whether `2.0.0-beta.1` and the licence string are accepted, and the review.
+
+Left: the trusted publisher in the Marketplace console (Erik), then `./release.sh` on
+his yes. The GitHub release's text is what the Marketplace shows as the changelog,
+because the workflow passes no `changelog`.
