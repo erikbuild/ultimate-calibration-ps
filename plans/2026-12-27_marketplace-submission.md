@@ -217,3 +217,20 @@ The mark is a pressure advance sweep in the colours of the slicer's preview lege
 five chevrons whose corners go from bulging through crisp to gapped, the crisp one
 marked on the scale below. The lettering is DIN Alternate, a macOS system face; the
 PNGs are rendered from the SVGs with `sips -s format png`.
+
+## Published to the beta channel, 2026-12-27
+
+With Erik's go-ahead, `./release.sh` cut the GitHub pre-release `v2.0.0-beta.1`; the
+publishing run waited for his approval and then passed. Its log ends with "Published
+build.erik.ultimate-calibration 2.0.0-beta.1 to the beta channel; it is waiting for
+review". So the upload accepted the trusted publisher, the namespace, the version
+`2.0.0-beta.1` and the licence string.
+
+The public page <https://plugin-marketplace.prusa3d.com/plugins/build.erik.ultimate-calibration>
+answered at once: "Unverified", version 2.0.0-beta.1 under "beta", a download, and
+the release notes as the changelog.
+
+Left: the listing image (Erik, in the author console), the README's "install from the
+Marketplace" part, an install from the Marketplace inside the slicer as a check, and
+the stable release: bump the manifest to `2.0.0`, add `release-notes/v2.0.0.md`, run
+`./release.sh`.
